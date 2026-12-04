@@ -22,14 +22,15 @@ The client opens one link to see progress, approve work, send files and leave co
 | `config.js` | The responses link (switches on two-way client responses). |
 | `index.html`, `assets/` | The dashboard itself (no build step). |
 | `backend/apps-script.gs` | Free Google Sheet backend that stores client responses and files. |
-| `.github/workflows/pages.yml` | Publishes the site to GitHub Pages on every push to `main`. |
 
 ## 1. Publish it (one time)
 
 1. In the repo on GitHub, go to **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main`, or go to **Actions → Publish dashboard → Run workflow**.
-4. The link appears in **Settings → Pages**, for example `https://tapam7.github.io/Louderla.com/`. Share that link with the client.
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Set **Branch** to `main` and the folder to `/ (root)`, then click **Save**.
+4. After about a minute, the link appears at the top of that page: `https://tapam7.github.io/Louderla.com/`. Share it with the client.
+
+Every push to `main` republishes the site automatically.
 
 > The page tells search engines not to index it (`noindex`). On a public repo, though, anyone with the link, or anyone browsing the repo, can read `data/project.json`. For confidentiality, make the repo private (Pages on private repos needs GitHub Pro).
 
