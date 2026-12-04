@@ -1,0 +1,897 @@
+/* Louder Growth Dashboard: plain JavaScript, no build step. */
+(() => {
+  "use strict";
+
+  const CONFIG = Object.assign({ responsesEndpoint: "", refreshSeconds: 60 }, window.DASHBOARD_CONFIG || {});
+  const LOCAL_KEY = "louder-dash-responses-v1";
+  const NAME_KEY = "louder-dash-name";
+  const SEEN_KEY = "louder-dash-seen-help";
+  const MAX_FILE_MB = 10;
+
+  const STATUS = {
+    todo:   { label: "Up next",       cls: "st-todo" },
+    doing:  { label: "In progress",   cls: "st-doing" },
+    input:  { label: "Need from you", cls: "st-input" },
+    review: { label: "Needs your OK", cls: "st-review" },
+    done:   { label: "Done",          cls: "st-done" }
+  };
+  const BOARD_ORDER = ["todo", "doing", "input", "review", "done"];
+
+  const state = {
+    project: null,
+    remote: [],
+    local: loadLocal(),
+    tab: "overview",
+    viewMode: {},
+    search: "",
+    openTask: null
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  /* ---------------- Utilities ---------------- */
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function fmtDate(d, opts = { month: "short", day: "numeric" }) {
+    if (!d) return "";
+    const date = typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T12:00:00") : new Date(d);
+    return isNaN(date) ? "" : date.toLocaleDateString(undefined, opts);
+  }
+  function relDays(d) {
+    const date = new Date(d + "T12:00:00");
+    const today = new Date(); today.setHours(12, 0, 0, 0);
+    const n = Math.round((date - today) / 864e5);
+    if (n === 0) return "today";
+    if (n === 1) return "tomorrow";
+    if (n === -1) return "yesterday";
+    return n > 0 ? `in ${n} days` : `${-n} days ago`;
+  }
+  function uid() { return "r-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || []; } catch { return []; } }
+  function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state.local)); } catch { /* storage full */ } }
+  function section(id) { return state.project.sections.find(s => s.id === id) || { id, name: id, emoji: "•", color: "#0f0e0c" }; }
+  function initials(name) { return (name || "?").split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase(); }
+
+  // Wrap known jargon in friendly tooltips (one pass, so tooltip text is never re-processed).
+  let glossRe = null;
+  function gloss(text) {
+    const g = state.project.glossary || {};
+    const terms = Object.keys(g).sort((a, b) => b.length - a.length);
+    if (!terms.length) return esc(text);
+    if (!glossRe) glossRe = new RegExp("\\b(" + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b", "gi");
+    const used = new Set();
+    return esc(text).replace(glossRe, m => {
+      const key = terms.find(t => t.toLowerCase() === m.toLowerCase());
+      if (!key || used.has(key)) return m;
+      used.add(key);
+      return `<span class="term" tabindex="0" data-tip="${esc(g[key])}">${m}</span>`;
+    });
+  }
+
+  /* ---------------- Responses (client actions) ---------------- */
+  function allResponses() {
+    const seen = new Set();
+    const out = [];
+    for (const r of [...state.remote, ...state.local]) {
+      if (!r || seen.has(r.id)) continue;
+      seen.add(r.id);
+      out.push(r);
+    }
+    return out.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+  }
+
+  function effective(task) {
+    const since = new Date((task.updated || "1970-01-01") + "T00:00:00");
+    const rs = allResponses().filter(r => r.taskId === task.id && ["approve", "changes", "input"].includes(r.action) && new Date(r.timestamp) >= since);
+    const last = rs[rs.length - 1];
+    let status = task.status, flag = null;
+    if (last) {
+      if (last.action === "approve" && task.status === "review") { status = "done"; flag = "approved"; }
+      else if (last.action === "changes" && task.status === "review") { status = "doing"; flag = "changes"; }
+      else if (last.action === "input" && task.status === "input") { status = "doing"; flag = "received"; }
+    }
+    return Object.assign({}, task, { status, flag, origStatus: task.status });
+  }
+  function tasks() { return state.project.tasks.map(effective); }
+
+  async function fetchRemote() {
+    if (!CONFIG.responsesEndpoint) return;
+    try {
+      const res = await fetch(CONFIG.responsesEndpoint, { cache: "no-store" });
+      const data = await res.json();
+      if (data && Array.isArray(data.responses)) {
+        state.remote = data.responses.map(r => Object.assign({}, r, { timestamp: String(r.timestamp) }));
+        // Anything the server now has no longer needs a local copy.
+        const ids = new Set(state.remote.map(r => r.id));
+        state.local = state.local.filter(r => !ids.has(r.id));
+        saveLocal();
+      }
+    } catch (e) {
+      console.warn("Could not load responses", e);
+    }
+  }
+
+  async function submit(payload, file) {
+    const record = Object.assign({
+      id: uid(),
+      timestamp: new Date().toISOString(),
+      name: getName() || "Client",
+      taskId: "GENERAL",
+      action: "message",
+      message: "",
+      link: "",
+      fileName: file ? file.name : ""
+    }, payload);
+
+    state.local.push(record);
+    saveLocal();
+
+    if (CONFIG.responsesEndpoint) {
+      const body = Object.assign({}, record);
+      if (file) body.file = { name: file.name, type: file.type, data: await toBase64(file) };
+      try {
+        await fetch(CONFIG.responsesEndpoint, { method: "POST", body: JSON.stringify(body) });
+        await fetchRemote();
+      } catch (e) {
+        console.warn("Send failed, kept on this device", e);
+        toast("Saved. We'll sync it when you're back online.");
+      }
+    }
+    return record;
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(",")[1]);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function getName() { return localStorage.getItem(NAME_KEY) || ""; }
+
+  /* ---------------- Rendering: chrome ---------------- */
+  function renderChrome() {
+    const p = state.project;
+    $("#brand-logo").src = p.client.logo;
+    $("#brand-logo").alt = p.client.name;
+    $("#brand-logo").onerror = function () { this.outerHTML = `<span class="brand-text">${esc(p.client.name)}</span>`; };
+    $("#last-updated").textContent = "Updated " + fmtDate(p.lastUpdated, { month: "short", day: "numeric", year: "numeric" });
+    $("#footer-text").innerHTML = `Built for ${esc(p.client.name)} by ${esc(p.agency.name)} · ${esc(p.agency.role)}`;
+    if (!CONFIG.responsesEndpoint) {
+      const b = $("#mode-banner");
+      b.hidden = false;
+      b.innerHTML = "<b>Preview mode:</b> approvals and messages are saved in this browser only. Add the responses link in <code>config.js</code> to send them to the team.";
+    }
+  }
+
+  function renderHero() {
+    const p = state.project;
+    const all = tasks();
+    const done = all.filter(t => t.status === "done").length;
+    const doing = all.filter(t => t.status === "doing").length;
+    const waiting = all.filter(t => t.status === "review" || t.status === "input").length;
+    const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+    const phase = (p.phases || []).find(x => x.status === "current");
+    const C = 2 * Math.PI * 78;
+
+    $("#hero").innerHTML = `
+      <div>
+        <div class="hero-eyebrow">${phase ? `Phase: ${esc(phase.name)} · ${esc(phase.dates)}` : "Project dashboard"}</div>
+        <h1>Hi ${esc(p.client.contactFirstName)} 👋<br/>Here's where ${esc(p.client.name)} is at.</h1>
+        <p class="lead">${esc(p.headline)}</p>
+        <div class="hero-stats">
+          <div class="stat-chip"><b>${done}</b><span>done</span></div>
+          <div class="stat-chip"><b>${doing}</b><span>in progress</span></div>
+          <button class="stat-chip ${waiting ? "hot" : ""}" id="jump-attention" type="button"><b>${waiting}</b><span>${waiting ? "waiting on you →" : "waiting on you"}</span></button>
+        </div>
+      </div>
+      <div class="ring" aria-label="${pct}% of tasks complete">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle class="track" cx="90" cy="90" r="78" fill="none" stroke-width="14"></circle>
+          <circle class="bar" cx="90" cy="90" r="78" fill="none" stroke-width="14" stroke-dasharray="${C}" stroke-dashoffset="${C}"></circle>
+        </svg>
+        <div class="ring-label"><b>${pct}%</b><span>of tasks done</span></div>
+      </div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const bar = $(".ring .bar");
+      if (bar) bar.style.strokeDashoffset = String(C * (1 - pct / 100));
+    }));
+    $("#jump-attention").addEventListener("click", () => $("#attention").scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  function renderAttention() {
+    const waiting = tasks().filter(t => t.status === "review" || t.status === "input")
+      .sort((a, b) => (a.priority === "high" ? -1 : 0) - (b.priority === "high" ? -1 : 0) || a.due.localeCompare(b.due));
+    const el = $("#attention");
+    if (!waiting.length) {
+      el.innerHTML = `
+        <div class="section-head"><div><h2>Your to-do</h2></div></div>
+        <div class="allclear"><b>You're all caught up 🎉</b>Nothing needs you right now. We'll put anything new right here.</div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="section-head">
+        <div>
+          <h2>Your to-do <span class="pill-count">${waiting.length}</span></h2>
+          <p>Quick approvals and things we need from you. Each one takes a minute or two.</p>
+        </div>
+      </div>
+      <div class="ask-grid">
+        ${waiting.map(t => {
+          const s = section(t.section);
+          const isApprove = t.status === "review";
+          return `
+          <article class="ask-card" style="--c:${s.color}">
+            <div class="meta">
+              <span class="kind ${isApprove ? "kind-approve" : "kind-input"}">${isApprove ? "✓ Approve" : "↑ Send us"}</span>
+              <span>${s.emoji} ${esc(s.name)} · due ${esc(relDays(t.due))}</span>
+            </div>
+            <h3 data-open="${esc(t.id)}">${esc(t.title)}</h3>
+            <p class="ask">${gloss(t.ask || t.what)}</p>
+            <div class="actions">
+              ${isApprove
+                ? `<button class="btn btn-approve btn-sm" data-approve="${esc(t.id)}">✓ Approve</button>
+                   <button class="btn btn-change btn-sm" data-changes="${esc(t.id)}">Request changes</button>`
+                : `<button class="btn btn-send btn-sm" data-input="${esc(t.id)}">↑ Send it</button>`}
+              <button class="btn btn-ghost btn-sm" data-open="${esc(t.id)}">Details</button>
+            </div>
+          </article>`;
+        }).join("")}
+      </div>`;
+  }
+
+  function renderTabs() {
+    const all = tasks();
+    const items = [
+      { id: "overview", label: "Overview", dot: "#0f0e0c" },
+      ...state.project.sections.map(s => ({ id: s.id, label: `${s.emoji} ${s.name}`, n: all.filter(t => t.section === s.id).length })),
+      { id: "results", label: "📈 Results" },
+      { id: "updates", label: "📰 Updates" }
+    ];
+    $("#tabs").innerHTML = items.map(i => `
+      <button class="tab" role="tab" aria-selected="${state.tab === i.id}" data-tab="${i.id}">
+        ${esc(i.label)}${i.n != null ? ` <span class="n">${i.n}</span>` : ""}
+      </button>`).join("");
+  }
+
+  function render() {
+    renderHero();
+    renderAttention();
+    renderTabs();
+    renderView();
+    if (state.openTask) renderDrawer(state.openTask);
+  }
+
+  /* ---------------- Views ---------------- */
+  function renderView() {
+    const v = $("#view");
+    v.style.animation = "none"; void v.offsetWidth; v.style.animation = "";
+    if (state.tab === "overview") v.innerHTML = viewOverview();
+    else if (state.tab === "results") v.innerHTML = viewResults();
+    else if (state.tab === "updates") v.innerHTML = viewUpdates();
+    else v.innerHTML = viewSection(state.tab);
+    requestAnimationFrame(() => $$(".progress > i[data-w]").forEach(i => { i.style.width = i.dataset.w + "%"; }));
+    const s = $("#task-search");
+    if (s) {
+      s.addEventListener("input", e => {
+        state.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderView();
+        const again = $("#task-search");
+        again.focus();
+        again.setSelectionRange(pos, pos);
+      });
+    }
+  }
+
+  function viewOverview() {
+    const p = state.project, all = tasks();
+    const secCards = p.sections.map(s => {
+      const ts = all.filter(t => t.section === s.id);
+      const done = ts.filter(t => t.status === "done").length;
+      const wait = ts.filter(t => t.status === "review" || t.status === "input").length;
+      const pct = ts.length ? Math.round(done / ts.length * 100) : 0;
+      return `
+        <button class="sec-card" style="--c:${s.color}" data-tab="${s.id}">
+          ${wait ? `<span class="flag">${wait} for you</span>` : ""}
+          <div class="emoji">${s.emoji}</div>
+          <h4>${esc(s.name)}</h4>
+          <p>${gloss(s.plain)}</p>
+          <div class="row"><span>${done} of ${ts.length} done</span><b>${pct}%</b></div>
+          <div class="progress"><i data-w="${pct}"></i></div>
+        </button>`;
+    }).join("");
+
+    const phases = (p.phases || []).map(ph => `
+      <div class="phase ${ph.status}">
+        <div class="bar"></div>
+        <div class="tag">${ph.status === "current" ? "● We're here" : ph.status === "done" ? "Complete" : ph.status === "next" ? "Next" : "Later"}</div>
+        <h5>${esc(ph.name)}</h5>
+        <small>${esc(ph.dates)}</small>
+        <p>${esc(ph.summary)}</p>
+      </div>`).join("");
+
+    const latest = (p.updates || []).slice(0, 2);
+    return `
+      <div class="section-head"><div><h2>Every area at a glance</h2><p>Tap any card to see its tasks.</p></div></div>
+      <div class="section-cards">${secCards}</div>
+
+      <div class="grid-2" style="margin-top:18px">
+        <div>
+          <div class="panel">
+            <h3>🗺️ The plan</h3>
+            <div class="roadmap">${phases}</div>
+          </div>
+          <div class="panel">
+            <h3>📰 Latest updates</h3>
+            ${feedHtml(latest)}
+            <button class="btn btn-ghost btn-sm" data-tab="updates">See all updates →</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>📈 Results snapshot</h3>
+          <div class="kpi-mini">${(p.kpis || []).map(k => kpiHtml(k)).join("")}</div>
+          <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-tab="results">Full results →</button></div>
+        </div>
+      </div>`;
+  }
+
+  function kpiHtml(k) {
+    const dir = k.change > 0 ? "up" : k.change < 0 ? "down" : "flat";
+    const arrow = dir === "up" ? "▲" : dir === "down" ? "▼" : "•";
+    return `
+      <div class="kpi">
+        <div class="label"><span>${esc(k.label)}</span>${k.sample ? `<span class="sample" title="Example numbers until real data is connected">sample</span>` : ""}</div>
+        <div class="value">${Number(k.value).toLocaleString()}<small>${esc(k.unit || "")}</small></div>
+        <div class="delta ${dir}">${arrow} ${Math.abs(k.change)}% <span style="color:var(--ink-3);font-weight:500">vs last month</span></div>
+        ${sparkline(k.trend || [], dir === "down" ? "#c2311a" : "#00a676")}
+        <p class="plain">${gloss(k.plain || "")}</p>
+      </div>`;
+  }
+
+  function sparkline(data, color) {
+    if (data.length < 2) return "";
+    const w = 240, h = 48, pad = 4;
+    const min = Math.min(...data), max = Math.max(...data), span = max - min || 1;
+    const pts = data.map((v, i) => [pad + i * (w - pad * 2) / (data.length - 1), h - pad - ((v - min) / span) * (h - pad * 2)]);
+    const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const area = line + ` L${pts[pts.length - 1][0].toFixed(1)} ${h} L${pts[0][0].toFixed(1)} ${h} Z`;
+    const gid = "g" + Math.random().toString(36).slice(2, 7);
+    const last = pts[pts.length - 1];
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#${gid})"/>
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${color}"/>
+    </svg>`;
+  }
+
+  function feedHtml(items) {
+    if (!items.length) return `<p style="color:var(--ink-3)">No updates yet.</p>`;
+    return `<ul class="feed">${items.map(u => `
+      <li>
+        <span class="pip"></span>
+        <div>
+          <time>${fmtDate(u.date, { weekday: "short", month: "short", day: "numeric" })}</time>
+          <h4>${esc(u.title)}</h4>
+          <p>${gloss(u.body)}</p>
+          <div class="tags">${(u.tags || []).map(t => { const s = section(t); return `<span class="mini-tag" style="--c:${s.color}">${s.emoji} ${esc(s.name)}</span>`; }).join("")}</div>
+        </div>
+      </li>`).join("")}</ul>`;
+  }
+
+  function viewSection(id) {
+    const s = section(id);
+    const q = state.search.trim().toLowerCase();
+    const ts = tasks().filter(t => t.section === id)
+      .filter(t => !q || (t.title + " " + t.what + " " + (t.why || "")).toLowerCase().includes(q));
+    const mode = state.viewMode[id] || (window.innerWidth < 640 ? "list" : "board");
+    const all = tasks().filter(t => t.section === id);
+    const done = all.filter(t => t.status === "done").length;
+    const pct = all.length ? Math.round(done / all.length * 100) : 0;
+
+    const head = `
+      <div class="sec-intro" style="--c:${s.color}">
+        <div class="title">
+          <div class="big-emoji">${s.emoji}</div>
+          <div>
+            <h2>${esc(s.name)}</h2>
+            <p>${gloss(s.plain)}</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input class="search" id="task-search" type="search" placeholder="Search tasks…" value="${esc(state.search)}" aria-label="Search tasks" />
+          <div class="seg" role="group" aria-label="View">
+            <button data-mode="board" aria-pressed="${mode === "board"}">Board</button>
+            <button data-mode="list" aria-pressed="${mode === "list"}">List</button>
+          </div>
+        </div>
+      </div>
+      <div style="--c:${s.color};margin-bottom:16px">
+        <div class="row" style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:6px"><span>${done} of ${all.length} tasks done</span><b>${pct}%</b></div>
+        <div class="progress"><i data-w="${pct}"></i></div>
+      </div>`;
+
+    if (mode === "list") {
+      const order = { input: 0, review: 1, doing: 2, todo: 3, done: 4 };
+      const rows = ts.sort((a, b) => order[a.status] - order[b.status] || a.due.localeCompare(b.due));
+      return head + `<div class="list">${rows.length ? rows.map(t => `
+        <button class="list-row" style="--c:${s.color}" data-open="${esc(t.id)}">
+          <span class="t"><i></i>${esc(t.title)}</span>
+          <span>${statusPill(t)}</span>
+          <small class="hide-sm">${t.status === "done" ? "✓ " + fmtDate(t.due) : "Due " + fmtDate(t.due)}</small>
+          <span class="hide-sm"><span class="prio prio-${t.priority}">${esc(t.priority)}</span></span>
+        </button>`).join("") : `<div class="col-empty">No tasks match.</div>`}</div>`;
+    }
+
+    return head + `<div class="board">${BOARD_ORDER.map(st => {
+      const col = ts.filter(t => t.status === st);
+      return `
+        <div class="col">
+          <div class="col-head"><span class="status ${STATUS[st].cls}">${STATUS[st].label}</span><span class="n">${col.length}</span></div>
+          ${col.length ? col.map(t => taskCard(t, s)).join("") : `<div class="col-empty">Nothing here</div>`}
+        </div>`;
+    }).join("")}</div>`;
+  }
+
+  function statusPill(t) {
+    const st = STATUS[t.status];
+    return `<span class="status ${st.cls}">${st.label}</span>`;
+  }
+  function flagHtml(t) {
+    if (t.flag === "approved") return `<span class="client-flag">✓ You approved</span>`;
+    if (t.flag === "changes") return `<span class="client-flag changes">✎ Changes requested</span>`;
+    if (t.flag === "received") return `<span class="client-flag">✓ Received, thanks!</span>`;
+    return "";
+  }
+  function taskCard(t, s) {
+    const n = threadFor(t).length;
+    return `
+      <button class="task" style="--c:${s.color}" data-open="${esc(t.id)}">
+        <div class="t">${esc(t.title)}</div>
+        <div class="m">
+          <span class="prio prio-${t.priority}">${esc(t.priority)}</span>
+          <span>${t.status === "done" ? "✓ done" : "due " + fmtDate(t.due)}</span>
+          ${n ? `<span>💬 ${n}</span>` : ""}
+          ${flagHtml(t)}
+        </div>
+      </button>`;
+  }
+
+  function viewResults() {
+    const p = state.project;
+    const anySample = (p.kpis || []).some(k => k.sample);
+    return `
+      <div class="section-head"><div><h2>Results</h2><p>The numbers that show whether the work is paying off. Updated monthly.</p></div></div>
+      ${anySample ? `<div class="mode-banner" style="width:auto;margin:0 0 14px">Numbers marked <span class="sample">sample</span> are examples. Real figures will replace them once Google Analytics and Search Console access are connected.</div>` : ""}
+      <div class="kpi-grid">${(p.kpis || []).map(kpiHtml).join("")}</div>
+      <div class="panel" style="margin-top:18px">
+        <h3>📖 Jargon buster</h3>
+        <div class="glossary">${Object.entries(p.glossary || {}).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("")}</div>
+      </div>`;
+  }
+
+  function viewUpdates() {
+    const p = state.project;
+    const mine = allResponses().filter(r => r.taskId === "GENERAL").reverse();
+    return `
+      <div class="grid-2">
+        <div class="panel">
+          <h3>📰 Progress updates</h3>
+          ${feedHtml(p.updates || [])}
+        </div>
+        <div>
+          <div class="panel">
+            <h3>💬 Your messages</h3>
+            ${mine.length ? mine.map(r => messageHtml(r)).join("") : `<p style="color:var(--ink-3);margin-top:0">Questions, ideas or files you send us will show up here.</p>`}
+            <button class="btn btn-primary btn-sm" data-message>💬 Send a message</button>
+          </div>
+          <div class="panel">
+            <h3>📖 Jargon buster</h3>
+            <div class="glossary" style="grid-template-columns:1fr">${Object.entries(p.glossary || {}).slice(0, 4).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("")}</div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-tab="results">All terms →</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---------------- Drawer ---------------- */
+  function threadFor(t) {
+    const agency = (t.comments || []).map(c => ({ who: c.by === "client" ? "client" : "agency", name: c.by === "client" ? "You" : state.project.agency.name, date: c.date, text: c.text }));
+    const client = allResponses().filter(r => r.taskId === t.id).map(r => ({ who: "client", name: r.name || "Client", date: r.timestamp, text: r.message, action: r.action, link: r.link, fileName: r.fileName, fileUrl: r.fileUrl }));
+    return [...agency, ...client].sort((a, b) => new Date(a.date) - new Date(b.date));
+  }
+
+  function messageHtml(m) {
+    const badge = { approve: ["approve", "✓ Approved"], changes: ["changes", "✎ Requested changes"], input: ["input", "↑ Sent"], message: null }[m.action];
+    const who = m.who || "client";
+    const name = m.name || "Client";
+    return `
+      <div class="msg">
+        <div class="avatar ${who}">${esc(initials(name))}</div>
+        <div class="bubble">
+          <div class="who"><b>${esc(name)}</b> · ${esc(fmtDate(m.date || m.timestamp, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) || fmtDate(m.date))}</div>
+          ${badge ? `<span class="badge ${badge[0]}">${badge[1]}</span>` : ""}
+          ${(m.text || m.message) ? `<p>${esc(m.text || m.message)}</p>` : ""}
+          ${m.link ? `<p>🔗 <a href="${esc(safeUrl(m.link))}" target="_blank" rel="noopener">${esc(m.link)}</a></p>` : ""}
+          ${m.fileName ? `<p>📎 ${m.fileUrl ? `<a href="${esc(safeUrl(m.fileUrl))}" target="_blank" rel="noopener">${esc(m.fileName)}</a>` : esc(m.fileName)}</p>` : ""}
+        </div>
+      </div>`;
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
+
+  function openDrawer(id) {
+    state.openTask = id;
+    renderDrawer(id);
+    $("#scrim").hidden = false;
+    const d = $("#drawer");
+    d.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => { d.classList.add("open"); $(".close", d)?.focus(); });
+  }
+  function closeDrawer() {
+    state.openTask = null;
+    const d = $("#drawer");
+    d.classList.remove("open");
+    d.setAttribute("aria-hidden", "true");
+    $("#scrim").hidden = true;
+  }
+
+  function renderDrawer(id) {
+    const t = tasks().find(x => x.id === id);
+    if (!t) return closeDrawer();
+    const s = section(t.section);
+    const thread = threadFor(t);
+    let actionBox = "";
+    if (t.status === "review") {
+      actionBox = `
+        <div class="ask-box">
+          <h4>Needs your OK</h4>
+          <p>${gloss(t.ask || "Please review and approve.")}</p>
+          <div class="actions">
+            <button class="btn btn-approve" data-approve="${esc(t.id)}">✓ Approve</button>
+            <button class="btn btn-change" data-changes="${esc(t.id)}">Request changes</button>
+          </div>
+        </div>`;
+    } else if (t.status === "input") {
+      actionBox = `
+        <div class="ask-box">
+          <h4>We need this from you</h4>
+          <p>${gloss(t.ask || "")}</p>
+          <div class="actions"><button class="btn btn-send" data-input="${esc(t.id)}">↑ Send it</button></div>
+        </div>`;
+    } else if (t.flag === "approved") actionBox = `<div class="done-box">✓ You approved this. We'll take it from here.</div>`;
+    else if (t.flag === "changes") actionBox = `<div class="changes-box">✎ You asked for changes. We're on it and will send a new version.</div>`;
+    else if (t.flag === "received") actionBox = `<div class="done-box">✓ Got it, thank you! We're working on it.</div>`;
+
+    const link = t.link ? (t.link.url && t.link.url !== "#"
+      ? `<a class="deliverable" href="${esc(safeUrl(t.link.url))}" target="_blank" rel="noopener"><span>📄 ${esc(t.link.label)}</span><span>↗</span></a>`
+      : `<div class="deliverable soon"><span>📄 ${esc(t.link.label)}</span><span>link coming soon</span></div>`) : "";
+
+    $("#drawer").innerHTML = `
+      <div class="drawer-head" style="--c:${s.color}">
+        <div class="top">
+          <span class="mini-tag" style="--c:${s.color}">${s.emoji} ${esc(s.name)} · ${esc(t.id)}</span>
+          <button class="close" data-close aria-label="Close">×</button>
+        </div>
+        <h2 id="drawer-title">${esc(t.title)}</h2>
+        <div class="facts">
+          ${statusPill(t)}
+          <span class="prio prio-${t.priority}">${esc(t.priority)} priority</span>
+          <span>📅 ${t.status === "done" ? "Finished" : "Due"} ${fmtDate(t.due, { weekday: "short", month: "short", day: "numeric" })}</span>
+        </div>
+      </div>
+      <div class="drawer-body">
+        ${actionBox}
+        ${link}
+        <div class="explain"><h4>What this is</h4><p>${gloss(t.what)}</p></div>
+        ${t.why ? `<div class="explain"><h4>Why it matters</h4><p>${gloss(t.why)}</p></div>` : ""}
+        <div class="thread">
+          <h4>Conversation</h4>
+          ${thread.length ? thread.map(messageHtml).join("") : `<p style="color:var(--ink-3)">No comments yet. Ask anything below.</p>`}
+          <form class="composer" data-comment="${esc(t.id)}">
+            <textarea name="msg" placeholder="Ask a question or leave a note…" required style="min-height:48px"></textarea>
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </div>
+      </div>`;
+  }
+
+  /* ---------------- Modals ---------------- */
+  function openModal(html, onReady) {
+    const wrap = $("#modal");
+    $(".modal", wrap).innerHTML = html;
+    wrap.hidden = false;
+    onReady && onReady($(".modal", wrap));
+    setTimeout(() => ($("textarea, input:not([type=file]), .btn-approve, .btn-send", wrap) || $(".close", wrap))?.focus(), 30);
+  }
+  function closeModal() { $("#modal").hidden = true; }
+
+  function nameField() {
+    if (getName()) return "";
+    return `<label class="field"><span>Your name</span><input type="text" name="name" required placeholder="So we know who's replying" /></label>`;
+  }
+  function rememberName(form) {
+    const n = form.elements.name?.value?.trim();
+    if (n) localStorage.setItem(NAME_KEY, n);
+  }
+
+  function modalApprove(id) {
+    const t = tasks().find(x => x.id === id);
+    openModal(`
+      <div class="modal-head"><div><h3 id="modal-title">Approve “${esc(t.title)}”?</h3><p>We'll get going straight away.</p></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+      <form id="m-form">
+        <div class="modal-body">
+          ${nameField()}
+          <label class="field"><span>Anything to add? <small style="color:var(--ink-3);font-weight:500">(optional)</small></span><textarea name="msg" placeholder="e.g. Looks great!"></textarea></label>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button class="btn btn-approve" type="submit">✓ Yes, approve</button></div>
+      </form>`, m => {
+      $("#m-form", m).addEventListener("submit", async e => {
+        e.preventDefault();
+        rememberName(e.target);
+        closeModal();
+        await submit({ taskId: id, action: "approve", message: e.target.elements.msg.value.trim() });
+        confetti();
+        toast("Approved! Thank you 🎉");
+        render();
+      });
+    });
+  }
+
+  function modalChanges(id) {
+    const t = tasks().find(x => x.id === id);
+    openModal(`
+      <div class="modal-head"><div><h3 id="modal-title">What should we change?</h3><p>${esc(t.title)}</p></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+      <form id="m-form">
+        <div class="modal-body">
+          ${nameField()}
+          <label class="field"><span>Your feedback</span><textarea name="msg" required placeholder="Be as specific as you like: what to keep, what to change, any examples you love."></textarea></label>
+          <label class="field"><span>Example or reference link <small style="color:var(--ink-3);font-weight:500">(optional)</small></span><input type="url" name="link" placeholder="https://" /></label>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Send feedback</button></div>
+      </form>`, m => {
+      $("#m-form", m).addEventListener("submit", async e => {
+        e.preventDefault();
+        rememberName(e.target);
+        closeModal();
+        await submit({ taskId: id, action: "changes", message: e.target.elements.msg.value.trim(), link: e.target.elements.link.value.trim() });
+        toast("Got it. We'll send a new version.");
+        render();
+      });
+    });
+  }
+
+  function fileField() {
+    return `
+      <label class="field"><span>Attach a file <small style="color:var(--ink-3);font-weight:500">(optional, up to ${MAX_FILE_MB} MB)</small></span>
+        <div class="drop" id="drop">
+          <input type="file" name="file" />
+          <div id="drop-label">📎 Drop a file here or <u>browse</u></div>
+        </div>
+        ${CONFIG.responsesEndpoint ? "" : `<div class="hint">Preview mode: only the file name is saved for now.</div>`}
+      </label>`;
+  }
+  function wireDrop(m) {
+    const drop = $("#drop", m), input = $("input[type=file]", m), label = $("#drop-label", m);
+    if (!drop) return;
+    const show = () => {
+      const f = input.files[0];
+      if (!f) return;
+      if (f.size > MAX_FILE_MB * 1024 * 1024) { toast(`That file is over ${MAX_FILE_MB} MB. Please share a link instead.`); input.value = ""; label.innerHTML = "📎 Drop a file here or <u>browse</u>"; return; }
+      label.textContent = "📎 " + f.name;
+    };
+    drop.addEventListener("click", () => input.click());
+    input.addEventListener("click", e => e.stopPropagation());
+    input.addEventListener("change", show);
+    ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); } });
+  }
+
+  function modalInput(id) {
+    const t = tasks().find(x => x.id === id);
+    openModal(`
+      <div class="modal-head"><div><h3 id="modal-title">${esc(t.title)}</h3><p>${esc(t.ask || "")}</p></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+      <form id="m-form">
+        <div class="modal-body">
+          ${nameField()}
+          <label class="field"><span>Message</span><textarea name="msg" placeholder="Anything we should know?"></textarea></label>
+          <label class="field"><span>Link <small style="color:var(--ink-3);font-weight:500">(Google Drive, Dropbox, etc.)</small></span><input type="url" name="link" placeholder="https://" /></label>
+          ${fileField()}
+        </div>
+        <div class="modal-foot"><button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button class="btn btn-send" type="submit">↑ Send</button></div>
+      </form>`, m => {
+      wireDrop(m);
+      $("#m-form", m).addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = e.target;
+        const file = f.elements.file.files[0];
+        if (!f.elements.msg.value.trim() && !f.elements.link.value.trim() && !file) { toast("Add a message, link or file first."); return; }
+        rememberName(f);
+        const btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = "Sending…";
+        await submit({ taskId: id, action: "input", message: f.elements.msg.value.trim(), link: f.elements.link.value.trim() }, file);
+        closeModal();
+        confetti(60);
+        toast("Sent! Thank you 🙌");
+        render();
+      });
+    });
+  }
+
+  function modalMessage() {
+    const types = ["Question", "Idea", "Change request", "Sending something"];
+    openModal(`
+      <div class="modal-head"><div><h3 id="modal-title">Message the team</h3><p>Questions, ideas, files. Anything goes. We usually reply within one business day.</p></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+      <form id="m-form">
+        <div class="modal-body">
+          ${nameField()}
+          <div class="field" style="margin-bottom:14px"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">What's it about?</span>
+            <div class="chips">${types.map((t, i) => `<button type="button" class="chip-opt" aria-pressed="${i === 0}" data-type="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+          </div>
+          <label class="field"><span>Area</span>
+            <select name="area"><option value="">General</option>${state.project.sections.map(s => `<option value="${s.id}">${s.emoji} ${esc(s.name)}</option>`).join("")}</select>
+          </label>
+          <label class="field"><span>Message</span><textarea name="msg" required placeholder="Type your message…"></textarea></label>
+          <label class="field"><span>Link <small style="color:var(--ink-3);font-weight:500">(optional)</small></span><input type="url" name="link" placeholder="https://" /></label>
+          ${fileField()}
+        </div>
+        <div class="modal-foot"><button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Send message</button></div>
+      </form>`, m => {
+      wireDrop(m);
+      let type = types[0];
+      $$(".chip-opt", m).forEach(b => b.addEventListener("click", () => {
+        $$(".chip-opt", m).forEach(x => x.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", "true");
+        type = b.dataset.type;
+      }));
+      $("#m-form", m).addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = e.target;
+        rememberName(f);
+        const area = f.elements.area.value;
+        const prefix = `[${type}${area ? " · " + section(area).name : ""}] `;
+        const btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = "Sending…";
+        await submit({ taskId: "GENERAL", action: "message", message: prefix + f.elements.msg.value.trim(), link: f.elements.link.value.trim() }, f.elements.file.files[0]);
+        closeModal();
+        toast("Message sent ✉️");
+        render();
+      });
+    });
+  }
+
+  function modalHelp() {
+    openModal(`
+      <div class="modal-head"><div><h3 id="modal-title">How this dashboard works</h3><p>Everything about your project, in one link. No emails to dig through.</p></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <ol class="steps">
+          <li><span class="num">1</span><div><b>Check “Your to-do”</b><span>Anything that needs your OK or something from you is at the top, with one-click buttons.</span></div></li>
+          <li><span class="num">2</span><div><b>Browse by area</b><span>SEO, AI Search, Design & CRO and more. Tap any task to see what it is, why it matters, and to leave a comment.</span></div></li>
+          <li><span class="num">3</span><div><b>Watch the results</b><span>See progress, weekly updates and the numbers that matter. Hover any <span class="term" data-tip="Like this! Hover or tap dotted words for a plain-English explanation.">dotted word</span> for a quick explanation.</span></div></li>
+        </ol>
+        <div class="legend">${BOARD_ORDER.map(s => `<span class="status ${STATUS[s].cls}">${STATUS[s].label}</span>`).join("")}</div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-primary" data-modal-close>Got it 👍</button></div>`);
+  }
+
+  /* ---------------- Toast & confetti ---------------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  function confetti(count = 140) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = $("#confetti"), ctx = c.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+    const colors = ["#ff4d2e", "#d9ff4a", "#0f0e0c", "#3b5bff", "#9b4dff", "#00a676", "#f2a100"];
+    const parts = Array.from({ length: count }, () => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .45,
+      vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let frame = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      parts.forEach(p => {
+        p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (++frame < 160) requestAnimationFrame(tick); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    })();
+  }
+
+  /* ---------------- Events ---------------- */
+  function setTab(id, scroll = true) {
+    state.tab = id;
+    state.search = "";
+    if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+    renderTabs();
+    renderView();
+    if (scroll) $("#tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+    $(`.tab[data-tab="${id}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-tab],[data-open],[data-approve],[data-changes],[data-input],[data-mode],[data-close],[data-modal-close],[data-message]");
+    if (!el) return;
+    if (el.dataset.tab) return setTab(el.dataset.tab);
+    if (el.dataset.open) return openDrawer(el.dataset.open);
+    if (el.dataset.approve) return modalApprove(el.dataset.approve);
+    if (el.dataset.changes) return modalChanges(el.dataset.changes);
+    if (el.dataset.input) return modalInput(el.dataset.input);
+    if (el.dataset.mode) { state.viewMode[state.tab] = el.dataset.mode; return renderView(); }
+    if (el.hasAttribute("data-close")) return closeDrawer();
+    if (el.hasAttribute("data-modal-close")) return closeModal();
+    if (el.hasAttribute("data-message")) return modalMessage();
+  });
+
+  document.addEventListener("submit", async e => {
+    const form = e.target.closest("form[data-comment]");
+    if (!form) return;
+    e.preventDefault();
+    const text = form.elements.msg.value.trim();
+    if (!text) return;
+    if (!getName()) {
+      const n = prompt("Your name (so we know who's commenting):");
+      if (n && n.trim()) localStorage.setItem(NAME_KEY, n.trim());
+    }
+    await submit({ taskId: form.dataset.comment, action: "message", message: text });
+    toast("Comment sent 💬");
+    render();
+  });
+
+  $("#scrim").addEventListener("click", closeDrawer);
+  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("#modal").hidden) closeModal();
+    else if (state.openTask) closeDrawer();
+  });
+  $("#message-btn").addEventListener("click", modalMessage);
+  $("#help-btn").addEventListener("click", modalHelp);
+  $("#brand").addEventListener("click", e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); setTab("overview", false); });
+  window.addEventListener("hashchange", () => {
+    const h = location.hash.slice(1);
+    if (h && h !== state.tab && validTab(h)) setTab(h, false);
+  });
+
+  function validTab(id) {
+    return ["overview", "results", "updates"].includes(id) || state.project.sections.some(s => s.id === id);
+  }
+
+  /* ---------------- Boot ---------------- */
+  async function boot() {
+    try {
+      const res = await fetch("data/project.json", { cache: "no-store" });
+      state.project = await res.json();
+    } catch (e) {
+      $("#hero").innerHTML = `<div><h1>Couldn't load the project data.</h1><p class="lead">If you opened this file directly, run it from a web server or GitHub Pages instead.</p></div>`;
+      return;
+    }
+    const h = location.hash.slice(1);
+    if (h && validTab(h)) state.tab = h;
+    renderChrome();
+    render();
+    await fetchRemote();
+    render();
+    if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) {
+      setInterval(async () => { if (document.visibilityState === "visible") { await fetchRemote(); render(); } }, CONFIG.refreshSeconds * 1000);
+    }
+    if (!localStorage.getItem(SEEN_KEY)) {
+      localStorage.setItem(SEEN_KEY, "1");
+      setTimeout(modalHelp, 700);
+    }
+  }
+  boot();
+})();

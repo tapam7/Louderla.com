@@ -1,0 +1,202 @@
+{
+  "client": {
+    "name": "Louder",
+    "contactFirstName": "there",
+    "website": "https://www.louderla.com",
+    "logo": "https://cdn.prod.website-files.com/651b2bc9c40ff2b9aaae30ee/6a0615bf7e65592b35483ba8_louder_logo_wordmark.svg"
+  },
+  "agency": {
+    "name": "Tapam Jaswal",
+    "role": "SEO, AI Search & CRO"
+  },
+  "lastUpdated": "2026-12-04",
+  "headline": "Making Louder the first name people find, and pick, for lessons in LA, NYC and online.",
+  "phases": [
+    { "name": "Foundation", "dates": "Nov – Dec 2026", "summary": "Fix what's holding the site back, set up tracking, get a baseline.", "status": "current" },
+    { "name": "Growth", "dates": "Jan – Feb 2027", "summary": "New pages, content and AI-search work to win more searches.", "status": "next" },
+    { "name": "Scale", "dates": "Mar 2027 →", "summary": "Double down on what works, test and improve conversions.", "status": "later" }
+  ],
+  "sections": [
+    { "id": "seo", "name": "SEO", "emoji": "🔎", "color": "#3B5BFF", "plain": "Getting Louder to show up higher on Google when people search for lessons." },
+    { "id": "ai", "name": "AI Search", "emoji": "✨", "color": "#9B4DFF", "plain": "Making sure ChatGPT, Google AI Overviews, Perplexity and Gemini recommend Louder." },
+    { "id": "cro", "name": "Design & CRO", "emoji": "🎯", "color": "#FF4D2E", "plain": "Turning more website visitors into booked intro lessons." },
+    { "id": "content", "name": "Content", "emoji": "✍️", "color": "#00A676", "plain": "Helpful pages and articles that answer what future students are asking." },
+    { "id": "tech", "name": "Tracking & Tech", "emoji": "⚙️", "color": "#F2A100", "plain": "The behind-the-scenes setup: analytics, speed and site health." }
+  ],
+  "tasks": [
+    {
+      "id": "SEO-1", "section": "seo", "title": "Unhide the homepage from Google",
+      "status": "review", "priority": "high", "due": "2026-12-08", "updated": "2026-12-04",
+      "what": "The homepage looks like it has a 'noindex' setting, which tells Google not to list it in search results. We'll confirm it and switch it off in Webflow.",
+      "why": "If Google can't list the homepage, it can't send you visitors. This is the single most important quick fix.",
+      "ask": "Can we make this change in Webflow? It takes about 5 minutes and changes nothing visually.",
+      "comments": [{ "by": "agency", "date": "2026-12-04", "text": "Spotted during the first check. Confirming in Webflow settings before switching it." }]
+    },
+    {
+      "id": "SEO-2", "section": "seo", "title": "Keyword research: what students search for",
+      "status": "done", "priority": "high", "due": "2026-11-20", "updated": "2026-11-20",
+      "what": "A list of the searches people use to find lessons, like 'piano lessons Los Angeles' or 'guitar lessons for kids NYC'.",
+      "why": "It tells us which pages to build and which words to use so the right people find you.",
+      "link": { "label": "Open keyword sheet", "url": "#" }
+    },
+    {
+      "id": "SEO-3", "section": "seo", "title": "Rewrite page titles & Google descriptions",
+      "status": "review", "priority": "medium", "due": "2026-12-12", "updated": "2026-12-03",
+      "what": "New titles and short descriptions for the 12 main pages. These are the blue link and grey text people see on Google.",
+      "why": "Better titles get more clicks from the same number of searches.",
+      "ask": "Please look over the new wording and approve, or tell us what to change.",
+      "link": { "label": "Review the new titles", "url": "#" }
+    },
+    {
+      "id": "SEO-4", "section": "seo", "title": "Location pages for Los Angeles & New York",
+      "status": "doing", "priority": "high", "due": "2026-12-20", "updated": "2026-12-02",
+      "what": "Stronger pages for each city: neighborhoods served, studio details, instructors and local reviews.",
+      "why": "Most lesson searches are local ('near me'). Good city pages are how you win them."
+    },
+    {
+      "id": "SEO-5", "section": "seo", "title": "Google Business Profile tune-up",
+      "status": "input", "priority": "high", "due": "2026-12-10", "updated": "2026-12-01",
+      "what": "Updating categories, services, photos and posts on your Google Business Profiles (the Google Maps listings).",
+      "why": "This decides whether you show up in the map box at the top of local searches.",
+      "ask": "Please add us as a Manager on the Google Business Profile(s) for LA and NYC."
+    },
+    {
+      "id": "SEO-6", "section": "seo", "title": "Link related pages together",
+      "status": "todo", "priority": "low", "due": "2027-01-15", "updated": "2026-12-01",
+      "what": "Adding helpful links between lesson, instructor and location pages.",
+      "why": "Helps Google understand the site and helps visitors find what they need."
+    },
+    {
+      "id": "AI-1", "section": "ai", "title": "AI visibility baseline",
+      "status": "done", "priority": "high", "due": "2026-11-25", "updated": "2026-11-25",
+      "what": "We asked ChatGPT, Perplexity, Gemini and Google AI Overviews 25 questions like 'best music lessons in LA for kids' and recorded who they recommend.",
+      "why": "This is our starting point, so we can show you how Louder's AI mentions grow.",
+      "link": { "label": "See the baseline report", "url": "#" }
+    },
+    {
+      "id": "AI-2", "section": "ai", "title": "FAQ sections on lesson pages",
+      "status": "doing", "priority": "medium", "due": "2026-12-18", "updated": "2026-12-03",
+      "what": "Clear question-and-answer blocks ('How much are lessons?', 'What age can kids start?') plus hidden code that helps search engines read them.",
+      "why": "AI assistants love quoting clear, direct answers. This is how they start citing Louder."
+    },
+    {
+      "id": "AI-3", "section": "ai", "title": "More reviews & mentions around the web",
+      "status": "input", "priority": "medium", "due": "2026-12-15", "updated": "2026-12-02",
+      "what": "A simple plan to get more Google and Yelp reviews from happy students and parents, plus listings on trusted local sites.",
+      "why": "AI tools recommend businesses that lots of trusted places talk about positively.",
+      "ask": "Can you share a list of 10–20 happy students or parents we could ask for a review? A spreadsheet or Drive link is perfect."
+    },
+    {
+      "id": "AI-4", "section": "ai", "title": "Brand facts page for AI (llms.txt)",
+      "status": "todo", "priority": "low", "due": "2027-01-20", "updated": "2026-12-01",
+      "what": "A small file and an updated About page that state the key facts about Louder: what, where, who and pricing.",
+      "why": "Gives AI tools accurate facts to repeat about you."
+    },
+    {
+      "id": "CRO-1", "section": "cro", "title": "Booking journey check",
+      "status": "done", "priority": "high", "due": "2026-11-22", "updated": "2026-11-22",
+      "what": "We went through booking an intro lesson on phone and desktop and noted every step where people might give up.",
+      "why": "Small fixes in the booking steps mean more booked lessons from the same traffic."
+    },
+    {
+      "id": "CRO-2", "section": "cro", "title": "New homepage top section (design)",
+      "status": "review", "priority": "high", "due": "2026-12-10", "updated": "2026-12-04",
+      "what": "A redesigned top of the homepage: clearer headline, a one-click 'Book an intro lesson' button, and reviews right up front.",
+      "why": "Visitors decide in about 5 seconds whether to stay. This section does most of the work.",
+      "ask": "Take a look at the design and approve it, or tell us what you'd change.",
+      "link": { "label": "View the design", "url": "#" }
+    },
+    {
+      "id": "CRO-3", "section": "cro", "title": "Student & parent testimonials",
+      "status": "input", "priority": "medium", "due": "2026-12-12", "updated": "2026-12-02",
+      "what": "Adding real quotes (with first name and instrument) across lesson and pricing pages.",
+      "why": "Reviews from real people are one of the strongest reasons someone books.",
+      "ask": "Please send 5–10 testimonials you're happy for us to use (screenshots, emails or a doc all work)."
+    },
+    {
+      "id": "CRO-4", "section": "cro", "title": "Make the pricing page clearer",
+      "status": "todo", "priority": "medium", "due": "2027-01-10", "updated": "2026-12-01",
+      "what": "A simpler layout for packages, what's included and the intro offer.",
+      "why": "Confusion on pricing is one of the top reasons people leave without booking."
+    },
+    {
+      "id": "CON-1", "section": "content", "title": "Q1 content plan",
+      "status": "review", "priority": "medium", "due": "2026-12-15", "updated": "2026-12-04",
+      "what": "12 article ideas for Jan–Mar, picked from what parents and adult learners actually search for.",
+      "why": "Each article is a new way for people to find Louder, on Google and in AI answers.",
+      "ask": "Approve the list, or cross out anything that doesn't feel like Louder.",
+      "link": { "label": "See the content plan", "url": "#" }
+    },
+    {
+      "id": "CON-2", "section": "content", "title": "Article: How much do music lessons cost in LA?",
+      "status": "doing", "priority": "medium", "due": "2026-12-19", "updated": "2026-12-03",
+      "what": "An honest, helpful guide to lesson pricing in LA, with Louder's offer explained clearly.",
+      "why": "A big search with buyers who are ready to book."
+    },
+    {
+      "id": "CON-3", "section": "content", "title": "Instructor bios refresh",
+      "status": "input", "priority": "low", "due": "2026-12-22", "updated": "2026-12-01",
+      "what": "Fresher instructor bios that highlight credentials, styles and personality.",
+      "why": "People book teachers, not companies. Great bios build trust fast.",
+      "ask": "Could you share any new instructor photos or updated bios? A shared folder link is ideal."
+    },
+    {
+      "id": "TEC-1", "section": "tech", "title": "Track intro-lesson bookings in Google Analytics",
+      "status": "doing", "priority": "high", "due": "2026-12-11", "updated": "2026-12-03",
+      "what": "Setting up Google Analytics to count every booked intro lesson and where it came from.",
+      "why": "So we can show exactly which work brings in students, not just visits."
+    },
+    {
+      "id": "TEC-2", "section": "tech", "title": "Google Search Console access",
+      "status": "input", "priority": "high", "due": "2026-12-08", "updated": "2026-12-01",
+      "what": "Access to Google's free tool that shows which searches bring people to your site.",
+      "why": "We need this to measure rankings and catch problems early.",
+      "ask": "Please add us as a user in Google Search Console for louderla.com (Settings → Users and permissions)."
+    },
+    {
+      "id": "TEC-3", "section": "tech", "title": "Site health & sitemap check",
+      "status": "done", "priority": "medium", "due": "2026-11-21", "updated": "2026-11-21",
+      "what": "Checked broken links, the sitemap and what Google is allowed to see.",
+      "why": "Makes sure Google can find and read every important page."
+    },
+    {
+      "id": "TEC-4", "section": "tech", "title": "Mobile speed improvements",
+      "status": "todo", "priority": "medium", "due": "2027-01-24", "updated": "2026-12-01",
+      "what": "Shrinking images and cutting slow scripts so pages load fast on phones.",
+      "why": "Most visitors are on phones, and slow pages lose both bookings and rankings."
+    }
+  ],
+  "kpis": [
+    { "id": "organic", "label": "Visitors from Google", "value": 1840, "unit": "/mo", "change": 12, "trend": [1420,1500,1480,1610,1700,1840], "plain": "People who found the site through a normal Google search.", "sample": true },
+    { "id": "ai", "label": "AI mentions", "value": 4, "unit": "/25 questions", "change": 0, "trend": [4,4,4,4,4,4], "plain": "How often AI assistants recommend Louder across our 25 test questions.", "sample": true },
+    { "id": "bookings", "label": "Intro lessons booked online", "value": 38, "unit": "/mo", "change": 8, "trend": [29,31,30,34,35,38], "plain": "Booked intro lessons that came through the website.", "sample": true },
+    { "id": "keywords", "label": "Searches on page 1", "value": 23, "unit": "keywords", "change": 15, "trend": [15,16,18,19,20,23], "plain": "Searches where Louder shows up on the first page of Google.", "sample": true }
+  ],
+  "updates": [
+    {
+      "date": "2026-12-04", "title": "Week 3: designs ready for your review",
+      "body": "The new homepage top section and the Q1 content plan are ready for you. We also spotted a setting that may be hiding the homepage from Google, and we're fixing it first.",
+      "tags": ["cro", "content", "seo"]
+    },
+    {
+      "date": "2026-11-26", "title": "Week 2: baseline complete",
+      "body": "We finished the AI visibility baseline (Louder is recommended in 4 of 25 AI answers) and the booking journey check. Google Analytics booking tracking is next.",
+      "tags": ["ai", "cro"]
+    },
+    {
+      "date": "2026-11-19", "title": "Kickoff 🎉",
+      "body": "Project started! Keyword research and a site health check are done. We now know what to fix first.",
+      "tags": ["seo", "tech"]
+    }
+  ],
+  "glossary": {
+    "SEO": "Search Engine Optimization: improving your site so it shows up higher on Google.",
+    "AI Search": "When people ask tools like ChatGPT or Google's AI Overview for recommendations instead of clicking links.",
+    "CRO": "Conversion Rate Optimization: getting more visitors to take action, like booking an intro lesson.",
+    "noindex": "A setting that tells Google not to show a page in search results.",
+    "Schema": "Hidden code that helps Google and AI tools understand your page (prices, FAQs, reviews).",
+    "Google Business Profile": "Your listing on Google Maps and in the local map box on search results.",
+    "Search Console": "Google's free tool that shows how your site performs in search.",
+    "AI Overview": "The AI-written summary Google shows above normal search results."
+  }
+}
