@@ -1,7 +1,7 @@
 {
   "client": {
     "name": "Louder",
-    "contactFirstName": "there",
+    "contactFirstName": "Lorie",
     "website": "https://www.louderla.com",
     "logo": "https://cdn.prod.website-files.com/651b2bc9c40ff2b9aaae30ee/6a0615bf7e65592b35483ba8_louder_logo_wordmark.svg"
   },
@@ -9,194 +9,634 @@
     "name": "Tapam Jaswal",
     "role": "SEO, AI Search & CRO"
   },
-  "lastUpdated": "2026-12-04",
-  "headline": "Making Louder the first name people find, and pick, for lessons in LA, NYC and online.",
+  "lastUpdated": "2026-12-05",
+  "headline": "New copy is ready for 9 of your 10 priority pages, your 14 group class pages are live on the new design, and the redesigned homepage and lesson pages are being built.",
   "phases": [
-    { "name": "Foundation", "dates": "Nov – Dec 2026", "summary": "Fix what's holding the site back, set up tracking, get a baseline.", "status": "current" },
-    { "name": "Growth", "dates": "Jan – Feb 2027", "summary": "New pages, content and AI-search work to win more searches.", "status": "next" },
-    { "name": "Scale", "dates": "Mar 2027 →", "summary": "Double down on what works, test and improve conversions.", "status": "later" }
+    {
+      "name": "Discovery & strategy",
+      "dates": "May–Sep 2026",
+      "summary": "Questionnaire, website review, local search plan and the list of pages to work on first.",
+      "status": "done"
+    },
+    {
+      "name": "Keyword research",
+      "dates": "Aug–Oct 2026",
+      "summary": "Found what people search for on every existing page. Searches for the new Los Angeles pages are still being measured.",
+      "status": "done"
+    },
+    {
+      "name": "Page copy for 10 priority pages",
+      "dates": "Oct–Nov 2026",
+      "summary": "New, search-friendly copy written for 9 of 10 pages. Watercolor Class is next.",
+      "status": "current"
+    },
+    {
+      "name": "Design & booking improvements",
+      "dates": "Oct–Dec 2026",
+      "summary": "New group class pages are live. The homepage, Private Lessons and Group Classes redesigns and the new private lesson template are being built.",
+      "status": "current"
+    },
+    {
+      "name": "Google Business Profile",
+      "dates": "Aug 2026 – ongoing",
+      "summary": "Audit done. You're replying to reviews and adding photos. Profile fixes come next.",
+      "status": "current"
+    },
+    {
+      "name": "Technical clean-up & measurement",
+      "dates": null,
+      "summary": "Fix hidden-page and heading issues, add structured data, and record a starting snapshot in Google Search Console.",
+      "status": "next"
+    },
+    {
+      "name": "New Los Angeles pages",
+      "dates": null,
+      "summary": "10 new pages for LA searches, like piano lessons in Los Angeles and your neighborhoods.",
+      "status": "next"
+    },
+    {
+      "name": "More pages & New York",
+      "dates": null,
+      "summary": "Other subjects, more LA pages (Ceramics first) and New York, once LA is performing.",
+      "status": "later"
+    }
   ],
   "sections": [
-    { "id": "seo", "name": "SEO", "emoji": "🔎", "color": "#3B5BFF", "plain": "Getting Louder to show up higher on Google when people search for lessons." },
-    { "id": "ai", "name": "AI Search", "emoji": "✨", "color": "#9B4DFF", "plain": "Making sure ChatGPT, Google AI Overviews, Perplexity and Gemini recommend Louder." },
-    { "id": "cro", "name": "Design & CRO", "emoji": "🎯", "color": "#FF4D2E", "plain": "Turning more website visitors into booked intro lessons." },
-    { "id": "content", "name": "Content", "emoji": "✍️", "color": "#00A676", "plain": "Helpful pages and articles that answer what future students are asking." },
-    { "id": "tech", "name": "Tracking & Tech", "emoji": "⚙️", "color": "#F2A100", "plain": "The behind-the-scenes setup: analytics, speed and site health." }
+    {
+      "id": "seo",
+      "name": "SEO",
+      "emoji": "🔎",
+      "color": "#3B5BFF",
+      "plain": "Getting Louder to show up higher on Google when people search for lessons."
+    },
+    {
+      "id": "ai",
+      "name": "AI Search",
+      "emoji": "✨",
+      "color": "#9B4DFF",
+      "plain": "Making sure ChatGPT, Google AI Overviews, Perplexity and Gemini recommend Louder."
+    },
+    {
+      "id": "cro",
+      "name": "Design & CRO",
+      "emoji": "🎯",
+      "color": "#FF4D2E",
+      "plain": "Turning more website visitors into booked intro lessons."
+    },
+    {
+      "id": "content",
+      "name": "Content",
+      "emoji": "✍️",
+      "color": "#00A676",
+      "plain": "Helpful pages and articles that answer what future students are asking."
+    },
+    {
+      "id": "tech",
+      "name": "Tracking & Tech",
+      "emoji": "⚙️",
+      "color": "#F2A100",
+      "plain": "The behind-the-scenes setup: analytics, speed and site health."
+    }
   ],
   "tasks": [
     {
-      "id": "SEO-1", "section": "seo", "title": "Unhide the homepage from Google",
-      "status": "review", "priority": "high", "due": "2026-12-08", "updated": "2026-12-04",
-      "what": "The homepage looks like it has a 'noindex' setting, which tells Google not to list it in search results. We'll confirm it and switch it off in Webflow.",
-      "why": "If Google can't list the homepage, it can't send you visitors. This is the single most important quick fix.",
-      "ask": "Can we make this change in Webflow? It takes about 5 minutes and changes nothing visually.",
-      "comments": [{ "by": "agency", "date": "2026-12-04", "text": "Spotted during the first check. Confirming in Webflow settings before switching it." }]
+      "id": "SEO-1",
+      "section": "seo",
+      "title": "Keyword research for all existing pages",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-10-08",
+      "what": "Found the best search terms for 43 existing pages (280 keywords).",
+      "why": "So each page targets what people actually type into Google.",
+      "link": {
+        "label": "Project tracker",
+        "url": "https://docs.google.com/spreadsheets/d/1YOtVALK9j9C8LLUjKVzgfwGd1f8o4GMqTLmBRX3hMgU/edit"
+      }
     },
     {
-      "id": "SEO-2", "section": "seo", "title": "Keyword research: what students search for",
-      "status": "done", "priority": "high", "due": "2026-11-20", "updated": "2026-11-20",
-      "what": "A list of the searches people use to find lessons, like 'piano lessons Los Angeles' or 'guitar lessons for kids NYC'.",
-      "why": "It tells us which pages to build and which words to use so the right people find you.",
-      "link": { "label": "Open keyword sheet", "url": "#" }
+      "id": "SEO-2",
+      "section": "seo",
+      "title": "Keyword research for the new Los Angeles pages",
+      "status": "doing",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-10-08",
+      "what": "185 search terms shortlisted for the new LA pages; search volumes being measured.",
+      "why": "Picks which local searches each new page should win."
     },
     {
-      "id": "SEO-3", "section": "seo", "title": "Rewrite page titles & Google descriptions",
-      "status": "review", "priority": "medium", "due": "2026-12-12", "updated": "2026-12-03",
-      "what": "New titles and short descriptions for the 12 main pages. These are the blue link and grey text people see on Google.",
-      "why": "Better titles get more clicks from the same number of searches.",
-      "ask": "Please look over the new wording and approve, or tell us what to change.",
-      "link": { "label": "Review the new titles", "url": "#" }
+      "id": "SEO-3",
+      "section": "seo",
+      "title": "Record a 'before' snapshot in Google Search Console",
+      "status": "todo",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-10-08",
+      "what": "Save current clicks, impressions and rankings for the 20 priority pages.",
+      "why": "So we can show exactly what improved once changes go live."
     },
     {
-      "id": "SEO-4", "section": "seo", "title": "Location pages for Los Angeles & New York",
-      "status": "doing", "priority": "high", "due": "2026-12-20", "updated": "2026-12-02",
-      "what": "Stronger pages for each city: neighborhoods served, studio details, instructors and local reviews.",
-      "why": "Most lesson searches are local ('near me'). Good city pages are how you win them."
+      "id": "SEO-4",
+      "section": "seo",
+      "title": "Technical clean-up across the site",
+      "status": "todo",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "Let Google index the Group Classes page again, fix links pointing to old draft pages, redirect a duplicate watercolor page and add missing descriptions.",
+      "why": "Hidden or broken pages can't show up in Google."
     },
     {
-      "id": "SEO-5", "section": "seo", "title": "Google Business Profile tune-up",
-      "status": "input", "priority": "high", "due": "2026-12-10", "updated": "2026-12-01",
-      "what": "Updating categories, services, photos and posts on your Google Business Profiles (the Google Maps listings).",
-      "why": "This decides whether you show up in the map box at the top of local searches.",
-      "ask": "Please add us as a Manager on the Google Business Profile(s) for LA and NYC."
+      "id": "SEO-5",
+      "section": "seo",
+      "title": "Create 10 new Los Angeles pages",
+      "status": "todo",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-10-08",
+      "what": "Pages for LA music lessons, art classes, piano, voice, guitar, DJ, plus Silver Lake, Echo Park & Atwater Village, and Glendale & Burbank.",
+      "why": "Today no page can rank for searches like 'piano lessons Los Angeles'."
     },
     {
-      "id": "SEO-6", "section": "seo", "title": "Link related pages together",
-      "status": "todo", "priority": "low", "due": "2027-01-15", "updated": "2026-12-01",
-      "what": "Adding helpful links between lesson, instructor and location pages.",
-      "why": "Helps Google understand the site and helps visitors find what they need."
+      "id": "SEO-6",
+      "section": "seo",
+      "title": "Google Business Profile audit",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-08-29",
+      "what": "26 findings and a 90-day action plan for your Google listing.",
+      "why": "Your listing drives map results, often the first thing locals see."
     },
     {
-      "id": "AI-1", "section": "ai", "title": "AI visibility baseline",
-      "status": "done", "priority": "high", "due": "2026-11-25", "updated": "2026-11-25",
-      "what": "We asked ChatGPT, Perplexity, Gemini and Google AI Overviews 25 questions like 'best music lessons in LA for kids' and recorded who they recommend.",
-      "why": "This is our starting point, so we can show you how Louder's AI mentions grow.",
-      "link": { "label": "See the baseline report", "url": "#" }
+      "id": "SEO-7",
+      "section": "seo",
+      "title": "Reply to Google reviews and add new photos",
+      "status": "input",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-10-07",
+      "what": "You're answering reviews (more than half done) and adding better photos.",
+      "why": "Replies and fresh photos help your map ranking and build trust.",
+      "ask": "Please keep noting what you change in the audit file so nothing gets done twice."
     },
     {
-      "id": "AI-2", "section": "ai", "title": "FAQ sections on lesson pages",
-      "status": "doing", "priority": "medium", "due": "2026-12-18", "updated": "2026-12-03",
-      "what": "Clear question-and-answer blocks ('How much are lessons?', 'What age can kids start?') plus hidden code that helps search engines read them.",
-      "why": "AI assistants love quoting clear, direct answers. This is how they start citing Louder."
+      "id": "SEO-8",
+      "section": "seo",
+      "title": "Google Business Profile fixes",
+      "status": "todo",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-10-08",
+      "what": "Update the description, services and categories, fix the address mismatch and correct Yelp, and advise on photos for your two listings.",
+      "why": "A complete, consistent profile ranks better in map results."
     },
     {
-      "id": "AI-3", "section": "ai", "title": "More reviews & mentions around the web",
-      "status": "input", "priority": "medium", "due": "2026-12-15", "updated": "2026-12-02",
-      "what": "A simple plan to get more Google and Yelp reviews from happy students and parents, plus listings on trusted local sites.",
-      "why": "AI tools recommend businesses that lots of trusted places talk about positively.",
-      "ask": "Can you share a list of 10–20 happy students or parents we could ask for a review? A spreadsheet or Drive link is perfect."
+      "id": "AI-1",
+      "section": "ai",
+      "title": "AI-friendly answers on priority pages",
+      "status": "done",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "Copy states clear facts (prices, lesson lengths, locations, how lessons work) and short FAQs, each answered once.",
+      "why": "Makes it easy for Google's AI answers and chat assistants to describe Louder correctly."
     },
     {
-      "id": "AI-4", "section": "ai", "title": "Brand facts page for AI (llms.txt)",
-      "status": "todo", "priority": "low", "due": "2027-01-20", "updated": "2026-12-01",
-      "what": "A small file and an updated About page that state the key facts about Louder: what, where, who and pricing.",
-      "why": "Gives AI tools accurate facts to repeat about you."
+      "id": "AI-2",
+      "section": "ai",
+      "title": "Link 'Louder' and 'Los Feliz Music & Art Conservatory' as one business",
+      "status": "doing",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "The homepage and its structured data say the Conservatory is Louder's Los Feliz home.",
+      "why": "Google currently sees two names, which can split your visibility."
     },
     {
-      "id": "CRO-1", "section": "cro", "title": "Booking journey check",
-      "status": "done", "priority": "high", "due": "2026-11-22", "updated": "2026-11-22",
-      "what": "We went through booking an intro lesson on phone and desktop and noted every step where people might give up.",
-      "why": "Small fixes in the booking steps mean more booked lessons from the same traffic."
+      "id": "CRO-1",
+      "section": "cro",
+      "title": "New group class page design (14 pages)",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-18",
+      "what": "Enroll buttons up top, a sticky Enroll bar, rating and instructor shown clearly. Live on all 14 class pages.",
+      "why": "Makes it faster for visitors, especially on phones, to enroll.",
+      "link": {
+        "label": "Live QA sheet",
+        "url": "https://docs.google.com/spreadsheets/d/1sOiE2QwBTXZjWbY7eG6D304nmKbQ-Zbfko0xRxzXAtc/edit"
+      }
     },
     {
-      "id": "CRO-2", "section": "cro", "title": "New homepage top section (design)",
-      "status": "review", "priority": "high", "due": "2026-12-10", "updated": "2026-12-04",
-      "what": "A redesigned top of the homepage: clearer headline, a one-click 'Book an intro lesson' button, and reviews right up front.",
-      "why": "Visitors decide in about 5 seconds whether to stay. This section does most of the work.",
-      "ask": "Take a look at the design and approve it, or tell us what you'd change.",
-      "link": { "label": "View the design", "url": "#" }
+      "id": "CRO-2",
+      "section": "cro",
+      "title": "Fix 3 small issues on the live class pages",
+      "status": "todo",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-18",
+      "what": "Make the rating link work, update Un Cafecito's 'October 2026' date and add Logic Pro X's location.",
+      "why": "Keeps class pages accurate and their Google titles correct."
     },
     {
-      "id": "CRO-3", "section": "cro", "title": "Student & parent testimonials",
-      "status": "input", "priority": "medium", "due": "2026-12-12", "updated": "2026-12-02",
-      "what": "Adding real quotes (with first name and instrument) across lesson and pricing pages.",
-      "why": "Reviews from real people are one of the strongest reasons someone books.",
-      "ask": "Please send 5–10 testimonials you're happy for us to use (screenshots, emails or a doc all work)."
+      "id": "CRO-3",
+      "section": "cro",
+      "title": "Redesigned Homepage, Private Lessons and Group Classes pages",
+      "status": "doing",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "Your approved Editorial designs are being built on a test site first; the live site isn't touched until you've reviewed them.",
+      "why": "Clearer pages, stronger booking buttons and better search structure."
     },
     {
-      "id": "CRO-4", "section": "cro", "title": "Make the pricing page clearer",
-      "status": "todo", "priority": "medium", "due": "2027-01-10", "updated": "2026-12-01",
-      "what": "A simpler layout for packages, what's included and the intro offer.",
-      "why": "Confusion on pricing is one of the top reasons people leave without booking."
+      "id": "CRO-4",
+      "section": "cro",
+      "title": "New private lesson page template (all 22 subjects)",
+      "status": "doing",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "The approved design: Book buttons up top, instructors second with location filters, reviews, and how lessons work.",
+      "why": "One template improves every lesson page at once and fixes heading issues."
     },
     {
-      "id": "CON-1", "section": "content", "title": "Q1 content plan",
-      "status": "review", "priority": "medium", "due": "2026-12-15", "updated": "2026-12-04",
-      "what": "12 article ideas for Jan–Mar, picked from what parents and adult learners actually search for.",
-      "why": "Each article is a new way for people to find Louder, on Google and in AI answers.",
-      "ask": "Approve the list, or cross out anything that doesn't feel like Louder.",
-      "link": { "label": "See the content plan", "url": "#" }
+      "id": "CRO-5",
+      "section": "cro",
+      "title": "Send original instructor photos",
+      "status": "input",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "Original photos for the private lessons page, including a new photo for Ava.",
+      "why": "So photos display at the right size and look sharp.",
+      "ask": "Could you send the original instructor photos?"
     },
     {
-      "id": "CON-2", "section": "content", "title": "Article: How much do music lessons cost in LA?",
-      "status": "doing", "priority": "medium", "due": "2026-12-19", "updated": "2026-12-03",
-      "what": "An honest, helpful guide to lesson pricing in LA, with Louder's offer explained clearly.",
-      "why": "A big search with buyers who are ready to book."
+      "id": "CRO-6",
+      "section": "cro",
+      "title": "Review the two private classes page versions",
+      "status": "review",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "Two versions of the private classes page are ready to compare.",
+      "why": "Your sign-off lets us finish the build.",
+      "ask": "Please look at both versions and tell us which one to use."
     },
     {
-      "id": "CON-3", "section": "content", "title": "Instructor bios refresh",
-      "status": "input", "priority": "low", "due": "2026-12-22", "updated": "2026-12-01",
-      "what": "Fresher instructor bios that highlight credentials, styles and personality.",
-      "why": "People book teachers, not companies. Great bios build trust fast.",
-      "ask": "Could you share any new instructor photos or updated bios? A shared folder link is ideal."
+      "id": "CRO-7",
+      "section": "cro",
+      "title": "Optional extra sections for class pages",
+      "status": "doing",
+      "priority": "medium",
+      "due": null,
+      "updated": null,
+      "what": "Optional blocks (next session date, where it meets, who it's for, FAQ, student gallery) that only show when filled in. Shown on DJ1 Fundamentals first.",
+      "why": "Adds helpful info to any class later without new design work."
     },
     {
-      "id": "TEC-1", "section": "tech", "title": "Track intro-lesson bookings in Google Analytics",
-      "status": "doing", "priority": "high", "due": "2026-12-11", "updated": "2026-12-03",
-      "what": "Setting up Google Analytics to count every booked intro lesson and where it came from.",
-      "why": "So we can show exactly which work brings in students, not just visits."
+      "id": "CONTENT-1",
+      "section": "content",
+      "title": "Piano lessons page copy",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy, headings and Google title for the Piano page.",
+      "why": "Piano is a signature subject and a high-demand search.",
+      "link": {
+        "label": "Piano copy",
+        "url": "https://docs.google.com/document/d/19vLGvZL5aS0YuRsw_DHmfq8XeUhfV_-_Y6n1dmRE_P0/edit"
+      }
     },
     {
-      "id": "TEC-2", "section": "tech", "title": "Google Search Console access",
-      "status": "input", "priority": "high", "due": "2026-12-08", "updated": "2026-12-01",
-      "what": "Access to Google's free tool that shows which searches bring people to your site.",
-      "why": "We need this to measure rankings and catch problems early.",
-      "ask": "Please add us as a user in Google Search Console for louderla.com (Settings → Users and permissions)."
+      "id": "CONTENT-2",
+      "section": "content",
+      "title": "Voice lessons page copy",
+      "status": "input",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy is ready.",
+      "why": "Voice is a signature subject with strong search demand.",
+      "ask": "Do you offer voice lessons in New York?",
+      "link": {
+        "label": "Voice copy",
+        "url": "https://docs.google.com/document/d/1hj4oUh6E-a_KfbBhTchayiABvvoCWbIPeQO2TD8EStc/edit"
+      }
     },
     {
-      "id": "TEC-3", "section": "tech", "title": "Site health & sitemap check",
-      "status": "done", "priority": "medium", "due": "2026-11-21", "updated": "2026-11-21",
-      "what": "Checked broken links, the sitemap and what Google is allowed to see.",
-      "why": "Makes sure Google can find and read every important page."
+      "id": "CONTENT-3",
+      "section": "content",
+      "title": "Music Production page copy",
+      "status": "input",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy is ready.",
+      "why": "Music production has big national search demand.",
+      "ask": "Does any music production instructor teach kids or teens?",
+      "link": {
+        "label": "Music Production copy",
+        "url": "https://docs.google.com/document/d/1sChikMwtHAyfZipx5638N3t8AgLVaAlvE48IfKk9QeQ/edit"
+      }
     },
     {
-      "id": "TEC-4", "section": "tech", "title": "Mobile speed improvements",
-      "status": "todo", "priority": "medium", "due": "2027-01-24", "updated": "2026-12-01",
-      "what": "Shrinking images and cutting slow scripts so pages load fast on phones.",
-      "why": "Most visitors are on phones, and slow pages lose both bookings and rankings."
+      "id": "CONTENT-4",
+      "section": "content",
+      "title": "DJ1 Fundamentals class page copy",
+      "status": "input",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy is ready; the FAQ needs a few facts.",
+      "why": "DJ is a signature subject.",
+      "ask": "What gear and software do you use, how big is the class, what happens if someone misses a class, and do students bring their own music?",
+      "link": {
+        "label": "DJ1 copy",
+        "url": "https://docs.google.com/document/d/1eZqT0wjDoGM3spliJR7Pja3V1eLWsYMaHB5uF0KZy4E/edit"
+      }
+    },
+    {
+      "id": "CONTENT-5",
+      "section": "content",
+      "title": "Ceramics lessons page copy",
+      "status": "input",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy is ready.",
+      "why": "Ceramics has the biggest local search demand of all subjects.",
+      "ask": "Can you confirm there's no wheel throwing, whether clay and underglaze are included, and how tiles are fired?",
+      "link": {
+        "label": "Ceramics copy",
+        "url": "https://docs.google.com/document/d/1If4c3Y4TPjKgkbc-u-PG_5pCUtQWl5G4T8lJ4nFvdgQ/edit"
+      }
+    },
+    {
+      "id": "CONTENT-6",
+      "section": "content",
+      "title": "Painting lessons page copy",
+      "status": "done",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy with all four painting instructors.",
+      "why": "Supports watercolor and painting searches.",
+      "link": {
+        "label": "Painting copy",
+        "url": "https://docs.google.com/document/d/1fggy0swFVa3t3E8O9KB2nE6FshDMpmV2t8oJu7UAHUE/edit"
+      }
+    },
+    {
+      "id": "CONTENT-7",
+      "section": "content",
+      "title": "Homepage copy",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New copy added without removing anything already on the page.",
+      "why": "Your homepage is #2 in local maps for 'music and art lessons' and can win more.",
+      "link": {
+        "label": "Homepage copy",
+        "url": "https://docs.google.com/document/d/1Iu-oiTANKlzHiQziRUncwQHXHD1CmtLsV2hOU1N5c8w/edit"
+      }
+    },
+    {
+      "id": "CONTENT-8",
+      "section": "content",
+      "title": "Private Lessons page copy",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New intro, sections and FAQ added to the existing page.",
+      "why": "Helps Google and visitors understand all 22 subjects.",
+      "link": {
+        "label": "Private Lessons copy",
+        "url": "https://docs.google.com/document/d/1YxfsZMdVHGblxx4liFUjfKoCg8sHo0C26Y7g7Y0oH0c/edit"
+      }
+    },
+    {
+      "id": "CONTENT-9",
+      "section": "content",
+      "title": "Group Classes page copy",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "New intro, how classes work, classes by subject and FAQ.",
+      "why": "Helps people find the right class and enroll.",
+      "link": {
+        "label": "Group Classes copy",
+        "url": "https://docs.google.com/document/d/15UXQFxKy7CkRfYvejkMty2yIzWNgtzTTCFzGJTw-SCo/edit"
+      }
+    },
+    {
+      "id": "CONTENT-10",
+      "section": "content",
+      "title": "Watercolor Class page copy",
+      "status": "todo",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "The last of the 10 priority pages; also decides which watercolor page Google should rank.",
+      "why": "Watercolor is a signature subject, and similar pages shouldn't compete."
+    },
+    {
+      "id": "CONTENT-11",
+      "section": "content",
+      "title": "Fix booking details on Conductly",
+      "status": "input",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-27",
+      "what": "A few booking details don't match the website.",
+      "why": "Visitors should see the same prices and info everywhere.",
+      "ask": "Can you check: Chess and Ceramics intro prices, Sebastian's 45-min and 1-hour prices (they look swapped), Liz's location spelled 'Loz Feliz', Ghazal only bookable for Ceramics, and Ari showing no open times?"
+    },
+    {
+      "id": "TECH-1",
+      "section": "tech",
+      "title": "Switch remaining booking links to Conductly",
+      "status": "todo",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-11-01",
+      "what": "The footer 'Register' link and the Pricing page still mention Opus1.",
+      "why": "Old links send people to the wrong booking system."
+    },
+    {
+      "id": "TECH-2",
+      "section": "tech",
+      "title": "Post December and January class dates",
+      "status": "input",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-11-18",
+      "what": "Add upcoming group class sessions to the website.",
+      "why": "Current dates keep class pages useful and bookable.",
+      "ask": "Please post all December and January group classes on the site."
     }
   ],
   "kpis": [
-    { "id": "organic", "label": "Visitors from Google", "value": 1840, "unit": "/mo", "change": 12, "trend": [1420,1500,1480,1610,1700,1840], "plain": "People who found the site through a normal Google search.", "sample": true },
-    { "id": "ai", "label": "AI mentions", "value": 4, "unit": "/25 questions", "change": 0, "trend": [4,4,4,4,4,4], "plain": "How often AI assistants recommend Louder across our 25 test questions.", "sample": true },
-    { "id": "bookings", "label": "Intro lessons booked online", "value": 38, "unit": "/mo", "change": 8, "trend": [29,31,30,34,35,38], "plain": "Booked intro lessons that came through the website.", "sample": true },
-    { "id": "keywords", "label": "Searches on page 1", "value": 23, "unit": "keywords", "change": 15, "trend": [15,16,18,19,20,23], "plain": "Searches where Louder shows up on the first page of Google.", "sample": true }
+    {
+      "id": "google-rating",
+      "label": "Google rating",
+      "value": 5.0,
+      "unit": "stars",
+      "change": 0,
+      "trend": [
+        5.0,
+        5.0
+      ],
+      "plain": "Perfect 5-star average on Google. Source: Google Business Profile, Oct 21 and Nov 1, 2026.",
+      "sample": false
+    },
+    {
+      "id": "google-reviews",
+      "label": "Google reviews",
+      "value": 118,
+      "unit": "reviews",
+      "change": 1,
+      "trend": [
+        117,
+        118
+      ],
+      "plain": "Total Google reviews: 117 (Oct 21, 2026) to 118 (Nov 1, 2026).",
+      "sample": false,
+      "changeUnit": " new"
+    },
+    {
+      "id": "gbp-score",
+      "label": "Google profile health",
+      "value": 4.35,
+      "unit": "/10",
+      "change": null,
+      "trend": [
+        4.35
+      ],
+      "plain": "Starting score from the profile audit (Aug 29, 2026). Not re-scored yet.",
+      "sample": false
+    },
+    {
+      "id": "map-voice-adults",
+      "label": "Map rank: 'voice lessons for adults' (LA)",
+      "value": 1,
+      "unit": "position",
+      "change": null,
+      "trend": [
+        1
+      ],
+      "plain": "Louder shows first in Google's local map results. Source: Google search check, Oct 21, 2026.",
+      "sample": false
+    },
+    {
+      "id": "map-music-art",
+      "label": "Map rank: 'music and art lessons' (LA)",
+      "value": 2,
+      "unit": "position",
+      "change": null,
+      "trend": [
+        2
+      ],
+      "plain": "Your Los Feliz Conservatory listing is #2 in the map results. Source: Google search check, Nov 27, 2026.",
+      "sample": false
+    },
+    {
+      "id": "pages-copy-ready",
+      "label": "Priority pages with new copy",
+      "value": 9,
+      "unit": "of 10",
+      "change": null,
+      "trend": [
+        9
+      ],
+      "plain": "New search-friendly copy written for 9 of 10 priority pages; Watercolor is next. As of Nov 27, 2026.",
+      "sample": false
+    },
+    {
+      "id": "class-pages-live",
+      "label": "Class pages on new design",
+      "value": 14,
+      "unit": "pages",
+      "change": 14,
+      "trend": [
+        0,
+        14
+      ],
+      "plain": "All 14 group class pages went live on the new design. Checked Nov 18, 2026.",
+      "sample": false,
+      "changeUnit": " pages"
+    }
   ],
   "updates": [
     {
-      "date": "2026-12-04", "title": "Week 3: designs ready for your review",
-      "body": "The new homepage top section and the Q1 content plan are ready for you. We also spotted a setting that may be hiding the homepage from Google, and we're fixing it first.",
-      "tags": ["cro", "content", "seo"]
+      "date": "2026-11-27",
+      "title": "Homepage and lesson page designs approved",
+      "body": "You approved Homepage V3 and the Editorial designs for Private Lessons and Group Classes. They're being built on a test site before going live.",
+      "tags": [
+        "cro",
+        "content"
+      ]
     },
     {
-      "date": "2026-11-26", "title": "Week 2: baseline complete",
-      "body": "We finished the AI visibility baseline (Louder is recommended in 4 of 25 AI answers) and the booking journey check. Google Analytics booking tracking is next.",
-      "tags": ["ai", "cro"]
+      "date": "2026-11-23",
+      "title": "Sponsorship, grants and corporate research shared",
+      "body": "Three Google Sheets: local sponsor prospects, grants you can apply for, and companies for paid employee sessions.",
+      "tags": [
+        "other"
+      ]
     },
     {
-      "date": "2026-11-19", "title": "Kickoff 🎉",
-      "body": "Project started! Keyword research and a site health check are done. We now know what to fix first.",
-      "tags": ["seo", "tech"]
+      "date": "2026-11-18",
+      "title": "New group class pages are live",
+      "body": "All 14 class pages have the new design with clearer Enroll buttons, and each page now has a single main heading for Google.",
+      "tags": [
+        "cro",
+        "seo"
+      ]
+    },
+    {
+      "date": "2026-11-01",
+      "title": "Ceramics and Painting copy ready",
+      "body": "Instructors now appear near the top, as you asked, and booking points to Conductly.",
+      "tags": [
+        "content"
+      ]
+    },
+    {
+      "date": "2026-10-07",
+      "title": "Piano page direction approved",
+      "body": "We agreed the new page format on Piano and will use it on all 10 priority pages.",
+      "tags": [
+        "content",
+        "seo"
+      ]
+    },
+    {
+      "date": "2026-08-29",
+      "title": "Google profile audit delivered",
+      "body": "26 findings and a 90-day plan to strengthen your Google listing.",
+      "tags": [
+        "seo"
+      ]
     }
   ],
   "glossary": {
     "SEO": "Search Engine Optimization: improving your site so it shows up higher on Google.",
     "AI Search": "When people ask tools like ChatGPT or Google's AI Overview for recommendations instead of clicking links.",
     "CRO": "Conversion Rate Optimization: getting more visitors to take action, like booking an intro lesson.",
-    "noindex": "A setting that tells Google not to show a page in search results.",
-    "Schema": "Hidden code that helps Google and AI tools understand your page (prices, FAQs, reviews).",
     "Google Business Profile": "Your listing on Google Maps and in the local map box on search results.",
     "Search Console": "Google's free tool that shows how your site performs in search.",
-    "AI Overview": "The AI-written summary Google shows above normal search results."
+    "AI Overview": "The AI-written summary Google shows above normal search results.",
+    "Structured data": "Hidden code on a page that tells Google and AI tools key facts, like your business name, prices and FAQs.",
+    "Map results": "The box of local businesses with a map that Google shows for searches like 'piano lessons near me'.",
+    "Conductly": "The booking system Louder uses for intro lessons and class sign-ups.",
+    "Keyword research": "Finding the exact words and phrases people type into Google when looking for what you offer."
   }
 }

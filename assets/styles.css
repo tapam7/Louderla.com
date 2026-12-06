@@ -202,7 +202,7 @@ button { font: inherit; color: inherit; }
 .progress > i { display: block; height: 100%; width: 0; background: var(--c, var(--ink)); border-radius: inherit; transition: width 1s cubic-bezier(.2, .8, .2, 1); }
 
 /* Roadmap */
-.roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; }
+.roadmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px 0; position: relative; }
 .phase { padding: 0 14px 0 0; position: relative; }
 .phase .bar { height: 6px; border-radius: 999px; background: #efece5; margin-bottom: 14px; position: relative; }
 .phase.current .bar { background: linear-gradient(90deg, var(--loud), var(--lime)); }

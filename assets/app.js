@@ -51,7 +51,18 @@
   function uid() { return "r-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || []; } catch { return []; } }
   function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state.local)); } catch { /* storage full */ } }
-  function section(id) { return state.project.sections.find(s => s.id === id) || { id, name: id, emoji: "•", color: "#0f0e0c" }; }
+  function section(id) {
+    return state.project.sections.find(s => s.id === id)
+      || { id, name: id ? id.charAt(0).toUpperCase() + id.slice(1) : "Other", emoji: "📌", color: "#85827c" };
+  }
+  // Tasks may have no due date: sort those last, and fall back to the last-updated date in labels.
+  function cmpDue(a, b) { return (a.due || "9999").localeCompare(b.due || "9999"); }
+  function whenText(t) {
+    if (t.status === "done") return t.updated ? "✓ " + fmtDate(t.updated) : "✓ done";
+    if (t.due) return "due " + fmtDate(t.due);
+    return t.updated ? "updated " + fmtDate(t.updated) : "";
+  }
+  function sortedUpdates() { return [...(state.project.updates || [])].sort((a, b) => String(b.date).localeCompare(String(a.date))); }
   function initials(name) { return (name || "?").split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase(); }
 
   // Wrap known jargon in friendly tooltips (one pass, so tooltip text is never re-processed).
@@ -180,7 +191,7 @@
 
     $("#hero").innerHTML = `
       <div>
-        <div class="hero-eyebrow">${phase ? `Phase: ${esc(phase.name)} · ${esc(phase.dates)}` : "Project dashboard"}</div>
+        <div class="hero-eyebrow">${phase ? "Now: " + esc([phase.name, phase.dates].filter(Boolean).join(" · ")) : "Project dashboard"}</div>
         <h1>Hi ${esc(p.client.contactFirstName)} 👋<br/>Here's where ${esc(p.client.name)} is at.</h1>
         <p class="lead">${esc(p.headline)}</p>
         <div class="hero-stats">
@@ -205,7 +216,7 @@
 
   function renderAttention() {
     const waiting = tasks().filter(t => t.status === "review" || t.status === "input")
-      .sort((a, b) => (a.priority === "high" ? -1 : 0) - (b.priority === "high" ? -1 : 0) || a.due.localeCompare(b.due));
+      .sort((a, b) => (a.priority === "high" ? -1 : 0) - (b.priority === "high" ? -1 : 0) || cmpDue(a, b));
     const el = $("#attention");
     if (!waiting.length) {
       el.innerHTML = `
@@ -228,7 +239,7 @@
           <article class="ask-card" style="--c:${s.color}">
             <div class="meta">
               <span class="kind ${isApprove ? "kind-approve" : "kind-input"}">${isApprove ? "✓ Approve" : "↑ Send us"}</span>
-              <span>${s.emoji} ${esc(s.name)} · due ${esc(relDays(t.due))}</span>
+              <span>${s.emoji} ${esc(s.name)}${t.due ? " · due " + esc(relDays(t.due)) : ""}</span>
             </div>
             <h3 data-open="${esc(t.id)}">${esc(t.title)}</h3>
             <p class="ask">${gloss(t.ask || t.what)}</p>
@@ -315,7 +326,7 @@
         <p>${esc(ph.summary)}</p>
       </div>`).join("");
 
-    const latest = (p.updates || []).slice(0, 2);
+    const latest = sortedUpdates().slice(0, 2);
     return `
       <div class="section-head"><div><h2>Every area at a glance</h2><p>Tap any card to see its tasks.</p></div></div>
       <div class="section-cards">${secCards}</div>
@@ -334,20 +345,23 @@
         </div>
         <div class="panel">
           <h3>📈 Results snapshot</h3>
-          <div class="kpi-mini">${(p.kpis || []).map(k => kpiHtml(k)).join("")}</div>
+          <div class="kpi-mini">${(p.kpis || []).slice(0, 4).map(k => kpiHtml(k)).join("")}</div>
           <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-tab="results">Full results →</button></div>
         </div>
       </div>`;
   }
 
   function kpiHtml(k) {
-    const dir = k.change > 0 ? "up" : k.change < 0 ? "down" : "flat";
+    const hasChange = k.change !== null && k.change !== undefined;
+    const dir = !hasChange ? "flat" : k.change > 0 ? "up" : k.change < 0 ? "down" : "flat";
     const arrow = dir === "up" ? "▲" : dir === "down" ? "▼" : "•";
+    const deltaText = !hasChange ? "Starting point" : k.change === 0 ? "No change since last check"
+      : `${arrow} ${Math.abs(k.change).toLocaleString()}${k.changeUnit || ""} <span style="color:var(--ink-3);font-weight:500">since last check</span>`;
     return `
       <div class="kpi">
         <div class="label"><span>${esc(k.label)}</span>${k.sample ? `<span class="sample" title="Example numbers until real data is connected">sample</span>` : ""}</div>
         <div class="value">${Number(k.value).toLocaleString()}<small>${esc(k.unit || "")}</small></div>
-        <div class="delta ${dir}">${arrow} ${Math.abs(k.change)}% <span style="color:var(--ink-3);font-weight:500">vs last month</span></div>
+        <div class="delta ${dir}">${deltaText}</div>
         ${sparkline(k.trend || [], dir === "down" ? "#c2311a" : "#00a676")}
         <p class="plain">${gloss(k.plain || "")}</p>
       </div>`;
@@ -418,12 +432,12 @@
 
     if (mode === "list") {
       const order = { input: 0, review: 1, doing: 2, todo: 3, done: 4 };
-      const rows = ts.sort((a, b) => order[a.status] - order[b.status] || a.due.localeCompare(b.due));
+      const rows = ts.sort((a, b) => order[a.status] - order[b.status] || cmpDue(a, b));
       return head + `<div class="list">${rows.length ? rows.map(t => `
         <button class="list-row" style="--c:${s.color}" data-open="${esc(t.id)}">
           <span class="t"><i></i>${esc(t.title)}</span>
           <span>${statusPill(t)}</span>
-          <small class="hide-sm">${t.status === "done" ? "✓ " + fmtDate(t.due) : "Due " + fmtDate(t.due)}</small>
+          <small class="hide-sm">${esc(whenText(t))}</small>
           <span class="hide-sm"><span class="prio prio-${t.priority}">${esc(t.priority)}</span></span>
         </button>`).join("") : `<div class="col-empty">No tasks match.</div>`}</div>`;
     }
@@ -455,7 +469,7 @@
         <div class="t">${esc(t.title)}</div>
         <div class="m">
           <span class="prio prio-${t.priority}">${esc(t.priority)}</span>
-          <span>${t.status === "done" ? "✓ done" : "due " + fmtDate(t.due)}</span>
+          ${whenText(t) ? `<span>${esc(whenText(t))}</span>` : ""}
           ${n ? `<span>💬 ${n}</span>` : ""}
           ${flagHtml(t)}
         </div>
@@ -482,7 +496,7 @@
       <div class="grid-2">
         <div class="panel">
           <h3>📰 Progress updates</h3>
-          ${feedHtml(p.updates || [])}
+          ${feedHtml(sortedUpdates())}
         </div>
         <div>
           <div class="panel">
@@ -567,8 +581,8 @@
     else if (t.flag === "changes") actionBox = `<div class="changes-box">✎ You asked for changes. We're on it and will send a new version.</div>`;
     else if (t.flag === "received") actionBox = `<div class="done-box">✓ Got it, thank you! We're working on it.</div>`;
 
-    const link = t.link ? (t.link.url && t.link.url !== "#"
-      ? `<a class="deliverable" href="${esc(safeUrl(t.link.url))}" target="_blank" rel="noopener"><span>📄 ${esc(t.link.label)}</span><span>↗</span></a>`
+    const link = t.link && (t.link.label || t.link.url) ? (t.link.url && t.link.url !== "#"
+      ? `<a class="deliverable" href="${esc(safeUrl(t.link.url))}" target="_blank" rel="noopener"><span>📄 ${esc(t.link.label || "Open link")}</span><span>↗</span></a>`
       : `<div class="deliverable soon"><span>📄 ${esc(t.link.label)}</span><span>link coming soon</span></div>`) : "";
 
     $("#drawer").innerHTML = `
@@ -581,7 +595,8 @@
         <div class="facts">
           ${statusPill(t)}
           <span class="prio prio-${t.priority}">${esc(t.priority)} priority</span>
-          <span>📅 ${t.status === "done" ? "Finished" : "Due"} ${fmtDate(t.due, { weekday: "short", month: "short", day: "numeric" })}</span>
+          ${t.due ? `<span>📅 ${t.status === "done" ? "Finished" : "Due"} ${fmtDate(t.due, { weekday: "short", month: "short", day: "numeric" })}</span>` : ""}
+          ${t.updated ? `<span>🕒 Updated ${fmtDate(t.updated, { month: "short", day: "numeric" })}</span>` : ""}
         </div>
       </div>
       <div class="drawer-body">
