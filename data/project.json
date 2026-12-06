@@ -9,7 +9,7 @@
     "name": "Tapam Jaswal",
     "role": "SEO, AI Search & CRO"
   },
-  "lastUpdated": "2026-12-05",
+  "lastUpdated": "2026-12-06",
   "headline": "New copy is ready for 9 of your 10 priority pages, your 14 group class pages are live on the new design, and the redesigned homepage and lesson pages are being built.",
   "phases": [
     {
@@ -237,7 +237,7 @@
       "priority": "medium",
       "due": null,
       "updated": "2026-11-18",
-      "what": "Make the rating link work, update Un Cafecito's 'October 2026' date and add Logic Pro X's location.",
+      "what": "Make the rating link jump to reviews, update Un Cafecito's 'October 2026' date, add Logic Pro X's location, and 5 small spacing tweaks.",
       "why": "Keeps class pages accurate and their Google titles correct."
     },
     {
@@ -481,6 +481,40 @@
       "what": "Add upcoming group class sessions to the website.",
       "why": "Current dates keep class pages useful and bookable.",
       "ask": "Please post all December and January group classes on the site."
+    },
+    {
+      "id": "CRO-8",
+      "section": "cro",
+      "title": "Sticky Enroll bar: bottom or top on desktop?",
+      "status": "review",
+      "priority": "low",
+      "due": null,
+      "updated": "2026-12-06",
+      "what": "On desktop, the sticky Enroll bar on class pages sits at the bottom of the screen. The original design had it at the top.",
+      "why": "Both work well. It's a style choice, so it's your call.",
+      "ask": "Approve to keep it at the bottom, or click 'Request changes' and tell us to move it to the top.",
+      "link": {
+        "label": "Live QA sheet",
+        "url": "https://docs.google.com/spreadsheets/d/1sOiE2QwBTXZjWbY7eG6D304nmKbQ-Zbfko0xRxzXAtc/edit"
+      }
+    },
+    {
+      "id": "SEO-9",
+      "section": "seo",
+      "title": "Unhide the Private Lessons page from Google",
+      "status": "todo",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-12-06",
+      "what": "A live check on Dec 6 found a 'noindex' setting on the Private Lessons page, which tells Google not to show it.",
+      "why": "This page lists all 22 subjects. Google needs to be able to show it.",
+      "comments": [
+        {
+          "by": "agency",
+          "date": "2026-12-06",
+          "text": "Found in a live check today. Will confirm in Webflow and switch it off."
+        }
+      ]
     }
   ],
   "kpis": [
@@ -638,5 +672,903 @@
     "Map results": "The box of local businesses with a map that Google shows for searches like 'piano lessons near me'.",
     "Conductly": "The booking system Louder uses for intro lessons and class sign-ups.",
     "Keyword research": "Finding the exact words and phrases people type into Google when looking for what you offer."
-  }
+  },
+  "wins": [
+    {
+      "value": "30/50",
+      "label": "plan tasks done",
+      "source": "Project tracker, Oct 8"
+    },
+    {
+      "value": "44",
+      "label": "live pages audited",
+      "source": "Project tracker"
+    },
+    {
+      "value": "72",
+      "label": "pages researched (43 existing + 29 new LA)",
+      "source": "Project tracker"
+    },
+    {
+      "value": "465",
+      "label": "keywords analysed (280 + 185)",
+      "source": "Project tracker"
+    },
+    {
+      "value": "26",
+      "label": "Google profile findings",
+      "source": "Profile audit, Aug 29"
+    },
+    {
+      "value": "9/10",
+      "label": "priority pages with new copy",
+      "source": "Nov 27"
+    },
+    {
+      "value": "14",
+      "label": "class pages live on the new design",
+      "source": "Live QA, Nov 18"
+    }
+  ],
+  "redesign": {
+    "intro": "Every page we're redesigning, where it is right now, and what's changing. Nothing goes live on your site until you've reviewed it.",
+    "stages": [
+      "Design",
+      "Approved",
+      "Building",
+      "Your review",
+      "Live"
+    ],
+    "pages": [
+      {
+        "id": "home",
+        "type": "New homepage",
+        "emoji": "🏠",
+        "name": "Homepage",
+        "stage": "Building",
+        "count": "1 page",
+        "url": "https://www.louderla.com/",
+        "summary": "Homepage V3 (approved Nov 27) is being built on a test site.",
+        "changes": [
+          {
+            "text": "New Homepage V3 design, approved Nov 27",
+            "done": true
+          },
+          {
+            "text": "New search-friendly copy, keeping everything already on the page",
+            "done": true
+          },
+          {
+            "text": "Clearer booking buttons and better page structure",
+            "done": false
+          },
+          {
+            "text": "Clean up headings: the page has 32 main headings (H1) today and needs one",
+            "done": false
+          },
+          {
+            "text": "Show 'Louder' and 'Los Feliz Music & Art Conservatory' as one business",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CRO-3",
+          "CONTENT-7",
+          "AI-2"
+        ]
+      },
+      {
+        "id": "private-hub",
+        "type": "Category page",
+        "emoji": "🎹",
+        "name": "Private Lessons page",
+        "stage": "Building",
+        "count": "1 page",
+        "url": "https://www.louderla.com/private-lessons",
+        "summary": "Editorial design approved Nov 27; new copy ready.",
+        "changes": [
+          {
+            "text": "New Editorial design, approved Nov 27",
+            "done": true
+          },
+          {
+            "text": "New intro, sections and FAQ covering all 22 subjects",
+            "done": true
+          },
+          {
+            "text": "Let Google show this page: it currently has a 'noindex' setting (found Dec 6)",
+            "done": false
+          },
+          {
+            "text": "Clean up the many main headings (H1) on the page",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CRO-3",
+          "CONTENT-8",
+          "CRO-6",
+          "SEO-9"
+        ]
+      },
+      {
+        "id": "group-hub",
+        "type": "Category page",
+        "emoji": "👥",
+        "name": "Group Classes page",
+        "stage": "Building",
+        "count": "1 page",
+        "url": "https://www.louderla.com/group-classes",
+        "summary": "Editorial design approved Nov 27; new copy ready.",
+        "changes": [
+          {
+            "text": "New Editorial design, approved Nov 27",
+            "done": true
+          },
+          {
+            "text": "New intro, how classes work, classes by subject and FAQ",
+            "done": true
+          },
+          {
+            "text": "Make sure Google can show this page",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CRO-3",
+          "CONTENT-9",
+          "SEO-4"
+        ]
+      },
+      {
+        "id": "private-template",
+        "type": "Template",
+        "emoji": "🧩",
+        "name": "Private lesson page template",
+        "stage": "Building",
+        "count": "Used by 22 pages",
+        "summary": "One approved design that upgrades all 22 lesson pages at once.",
+        "changes": [
+          {
+            "text": "Design approved",
+            "done": true
+          },
+          {
+            "text": "Book buttons right at the top",
+            "done": false
+          },
+          {
+            "text": "Instructors second, with location filters",
+            "done": false
+          },
+          {
+            "text": "Reviews and a clear 'how lessons work' section",
+            "done": false
+          },
+          {
+            "text": "One main heading per page (today these pages have 17–42)",
+            "done": false
+          },
+          {
+            "text": "Sharp instructor photos (originals needed)",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CRO-4",
+          "CRO-5"
+        ]
+      },
+      {
+        "id": "group-template",
+        "type": "Template",
+        "emoji": "🧩",
+        "name": "Group class page template",
+        "stage": "Live",
+        "count": "Used by 14 pages",
+        "summary": "Live on all 14 class pages since Nov 18. A few small fixes are left.",
+        "changes": [
+          {
+            "text": "Enroll buttons up top, plus a sticky Enroll bar on phone and desktop",
+            "done": true
+          },
+          {
+            "text": "Google rating and 'Taught by' instructor shown clearly",
+            "done": true
+          },
+          {
+            "text": "Every Enroll button checked, going to the right Conductly class",
+            "done": true
+          },
+          {
+            "text": "One main heading (H1) per page for Google",
+            "done": true
+          },
+          {
+            "text": "3 fixes: rating link, Un Cafecito date, Logic Pro X location",
+            "done": false
+          },
+          {
+            "text": "5 small spacing and size tweaks on phone and desktop",
+            "done": false
+          },
+          {
+            "text": "Optional extra sections (next session, FAQ, gallery…), shown on DJ1 first",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CRO-1",
+          "CRO-2",
+          "CRO-8",
+          "CRO-7"
+        ],
+        "link": {
+          "label": "Live QA sheet",
+          "url": "https://docs.google.com/spreadsheets/d/1sOiE2QwBTXZjWbY7eG6D304nmKbQ-Zbfko0xRxzXAtc/edit"
+        }
+      },
+      {
+        "id": "private-pages",
+        "type": "Individual pages",
+        "emoji": "🎻",
+        "name": "Private lesson pages",
+        "stage": "Building",
+        "count": "22 subjects",
+        "summary": "Each subject page moves to the new template. Round 1 copy is ready for Piano, Voice, Music Production, Ceramics and Painting.",
+        "changes": [
+          {
+            "text": "New copy for 5 priority subjects",
+            "done": true
+          },
+          {
+            "text": "All 22 pages switch to the new template",
+            "done": false
+          },
+          {
+            "text": "Your answers on Voice, Music Production and Ceramics",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CONTENT-1",
+          "CONTENT-2",
+          "CONTENT-3",
+          "CONTENT-5",
+          "CONTENT-6"
+        ],
+        "subpages": [
+          {
+            "name": "Piano",
+            "url": "https://www.louderla.com/private-lessons/piano",
+            "note": "Copy ready",
+            "kind": "ok"
+          },
+          {
+            "name": "Voice",
+            "url": "https://www.louderla.com/private-lessons/voice",
+            "note": "Copy ready · 1 question for you",
+            "kind": "you"
+          },
+          {
+            "name": "Guitar",
+            "url": "https://www.louderla.com/private-lessons/guitar",
+            "note": "Keywords done",
+            "kind": "plan"
+          },
+          {
+            "name": "Bass",
+            "url": "https://www.louderla.com/private-lessons/bass",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Drums",
+            "url": "https://www.louderla.com/private-lessons/drums",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Music Production",
+            "url": "https://www.louderla.com/private-lessons/music-production",
+            "note": "Copy ready · 1 question for you",
+            "kind": "you"
+          },
+          {
+            "name": "DJ",
+            "url": "https://www.louderla.com/private-lessons/dj",
+            "note": "Keywords done",
+            "kind": "plan"
+          },
+          {
+            "name": "Violin",
+            "url": "https://www.louderla.com/private-lessons/violin",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Harp",
+            "url": "https://www.louderla.com/private-lessons/harp",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Cello",
+            "url": "https://www.louderla.com/private-lessons/cello",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Animation",
+            "url": "https://www.louderla.com/private-lessons/animation",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Garment Construction",
+            "url": "https://www.louderla.com/private-lessons/garment-construction",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Graphic Design",
+            "url": "https://www.louderla.com/private-lessons/graphic-design",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Photography",
+            "url": "https://www.louderla.com/private-lessons/photography",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Sculpture",
+            "url": "https://www.louderla.com/private-lessons/sculpture",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Ceramics",
+            "url": "https://www.louderla.com/private-lessons/ceramics",
+            "note": "Copy ready · questions for you",
+            "kind": "you"
+          },
+          {
+            "name": "Drawing",
+            "url": "https://www.louderla.com/private-lessons/drawing",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Painting",
+            "url": "https://www.louderla.com/private-lessons/painting",
+            "note": "Copy ready",
+            "kind": "ok"
+          },
+          {
+            "name": "Chess",
+            "url": "https://www.louderla.com/private-lessons/chess",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Spanish",
+            "url": "https://www.louderla.com/private-lessons/spanish",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "French",
+            "url": "https://www.louderla.com/private-lessons/french",
+            "note": "Gets the new template",
+            "kind": "plan"
+          },
+          {
+            "name": "Italian",
+            "url": "https://www.louderla.com/private-lessons/italian",
+            "note": "Gets the new template",
+            "kind": "plan"
+          }
+        ]
+      },
+      {
+        "id": "group-pages",
+        "type": "Individual pages",
+        "emoji": "🎨",
+        "name": "Group class pages",
+        "stage": "Live",
+        "count": "14 classes",
+        "summary": "All live on the new design. New copy for DJ1 and Watercolor is in progress.",
+        "changes": [
+          {
+            "text": "All 14 classes live on the new design",
+            "done": true
+          },
+          {
+            "text": "DJ1 Fundamentals: new copy ready",
+            "done": true
+          },
+          {
+            "text": "Watercolor: new copy next",
+            "done": false
+          },
+          {
+            "text": "Post December and January class dates",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "CONTENT-4",
+          "CONTENT-10",
+          "TECH-2",
+          "CRO-2"
+        ],
+        "subpages": [
+          {
+            "name": "Knitting Class",
+            "url": "https://www.louderla.com/group-classes/knitting-class",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Choir 1",
+            "url": "https://www.louderla.com/group-classes/choir-1",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Experimental Drawing 1",
+            "url": "https://www.louderla.com/group-classes/experimental-drawing-1",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Watercolor: Landscape of Dreams",
+            "url": "https://www.louderla.com/group-classes/watercolor-landscape-of-dreams",
+            "note": "New copy is next",
+            "kind": "plan"
+          },
+          {
+            "name": "DJ1 Fundamentals",
+            "url": "https://www.louderla.com/group-classes/dj-fundamentals",
+            "note": "Copy ready · questions for you",
+            "kind": "you"
+          },
+          {
+            "name": "DJ Elevations",
+            "url": "https://www.louderla.com/group-classes/dj-elevations",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Ableton Fundamentals",
+            "url": "https://www.louderla.com/group-classes/ableton-fundamentals",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Ceramics: Intro to Handbuilding",
+            "url": "https://www.louderla.com/group-classes/ceramics-intro-to-handbuilding",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Fundamentals of Vocal Technique 1",
+            "url": "https://www.louderla.com/group-classes/fundamentals-of-vocal-technique-1",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Fundamentals of Vocal Technique 2",
+            "url": "https://www.louderla.com/group-classes/fundamentals-of-vocal-technique-2",
+            "note": "Live on new design",
+            "kind": "ok"
+          },
+          {
+            "name": "Un Cafecito",
+            "url": "https://www.louderla.com/group-classes/un-cafecito",
+            "note": "Live · past date to update",
+            "kind": "fix"
+          },
+          {
+            "name": "Logic Pro X Basics 101",
+            "url": "",
+            "note": "Live · location missing in Google title",
+            "kind": "fix"
+          }
+        ],
+        "subpagesNote": "Showing 12 of the 14 classes found on the site today."
+      }
+    ]
+  },
+  "plan": {
+    "title": "Full work log",
+    "source": "From the project tracker, last updated Oct 8, 2026. Newer progress is shown in the redesign tracker and tasks above.",
+    "groups": [
+      {
+        "name": "Discovery & onboarding",
+        "items": [
+          {
+            "text": "Define discovery requirements",
+            "status": "done",
+            "detail": "Mapped what the strategy needed to know: business goals, audiences, offerings, locations, teacher availability, competitors, GBP status",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Build discovery questionnaire template",
+            "status": "done",
+            "detail": "Multi-section questionnaire + Search Query Brainstorm tab, built so every answer feeds a strategy decision",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Analyse questionnaire answers + business plan",
+            "status": "done",
+            "detail": "Key findings: 70%+ adult students · Los Feliz anchor · Silver Lake / Atwater / Echo Park growth targets · Piano, Voice, DJ, Watercolor signature offerings",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Website inventory — every page catalogued",
+            "status": "done",
+            "detail": "23 private lesson · 15 group class · 4 location · 32 instructor pages + hubs and utility pages; live vs. not-live checked",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Search Query Brainstorm cross-check",
+            "status": "done",
+            "detail": "Every category checked against the live site — 2 URL mismatches caught",
+            "owner": "Tapam"
+          }
+        ]
+      },
+      {
+        "name": "Research & strategy",
+        "items": [
+          {
+            "text": "LA search-demand research",
+            "status": "done",
+            "detail": "100+ keywords tested for Los Angeles and US demand; city and 'near me' volumes for every subject",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Data-quality checks on search volumes",
+            "status": "done",
+            "detail": "Caught a May–Jul 2026 volume spike on piano / guitar / drums / violin and an inflated 'ASL' figure — corrected before planning",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Live search-results (SERP) analysis",
+            "status": "done",
+            "detail": "Who ranks today, Local Pack presence, directories vs. school pages — shows where Louder can win",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Local SEO & GEO Roadmap",
+            "status": "done",
+            "detail": "5 phases · 38-URL page plan · full demand table · refined over 6 rounds as scope sharpened",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Site architecture + keyword-ownership rules",
+            "status": "done",
+            "detail": "New /los-angeles/ section; existing pages = national terms, LA pages = city terms, so pages never compete with each other",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Structured-data (schema) audit",
+            "status": "done",
+            "detail": "Updated for Google's May 2026 changes (FAQ rich results retired) — only supported types kept",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Round 1 scope + business-priority tagging",
+            "status": "done",
+            "detail": "Every page tagged In Scope / Future / No + business priority, so budget goes where it matters most",
+            "owner": "Tapam"
+          },
+          {
+            "text": "SEO Foundation proposal (V1 → V2)",
+            "status": "done",
+            "detail": "LA-first plan, page blueprint, timeline and scope protection",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Plan walkthrough + scope sign-off",
+            "status": "done",
+            "detail": "Round 1 = optimize 10 existing pages + create 10 new LA pages",
+            "owner": "Tapam / Lorie"
+          },
+          {
+            "text": "Resolve open scope questions",
+            "status": "done",
+            "detail": "LA Hub page · DJ teacher availability · Los Feliz coverage",
+            "owner": "Lorie"
+          }
+        ]
+      },
+      {
+        "name": "Setup, access & reporting",
+        "items": [
+          {
+            "text": "Access — GA4, Search Console, Webflow, GBP",
+            "status": "done",
+            "detail": "Access confirmed",
+            "owner": "Lorie"
+          },
+          {
+            "text": "Project tracker — build + share",
+            "status": "done",
+            "detail": "Roadmap, tasks and page-level status in one place for full transparency",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Search Console baseline for the 20 Round 1 pages",
+            "status": "todo",
+            "detail": "Record current clicks, impressions and rankings before changes go live, so results can be measured (expect 3–6 months)",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Weekly check-in calls",
+            "status": "doing",
+            "detail": "Oct 7: piano sample reviewed, direction approved · next call Mon Oct 12",
+            "owner": "Tapam / Lorie"
+          }
+        ]
+      },
+      {
+        "name": "Keyword research — all pages",
+        "items": [
+          {
+            "text": "Keyword mapping template",
+            "status": "done",
+            "detail": "5 tabs, 82 page rows: topic, intent, audience, schema, priority and scope for every page",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Keyword research methodology",
+            "status": "done",
+            "detail": "1 primary + secondary set per page · relevance first, volume second · Search Console + Keyword Planner + Semrush",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Keyword research guidelines (offering-led)",
+            "status": "done",
+            "detail": "Offering → modifiers → candidates → validation, with a worked piano example",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Keyword research — existing pages",
+            "status": "done",
+            "detail": "43 pages · 280 keywords with search volumes from Keyword Planner + Semrush (private lessons 154 · group classes 69 · hubs & locations 57)",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Keyword quality review",
+            "status": "done",
+            "detail": "27 add / replace recommendations + 4 incorrect keywords removed (wrong instrument, local intent, course intent)",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Keyword research — new LA pages",
+            "status": "doing",
+            "detail": "29 pages · 185 keyword candidates shortlisted (incl. neighborhood pages) · volume testing this week",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Final keyword map + Search Console validation",
+            "status": "done",
+            "detail": "Lock 1 primary + secondaries per page and confirm against real Search Console queries",
+            "owner": "Tapam"
+          }
+        ]
+      },
+      {
+        "name": "Technical SEO",
+        "items": [
+          {
+            "text": "Technical audit",
+            "status": "todo",
+            "detail": "Crawl, indexing, speed, mobile, GA4 / Search Console check, Webflow CMS check — 44 live URLs",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Technical fixes",
+            "status": "todo",
+            "detail": "8 non-live URLs redirected or removed · sitemap + robots · 6 missing meta descriptions",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Schema markup",
+            "status": "todo",
+            "detail": "Organization, Breadcrumb, Course, LocalBusiness, Review",
+            "owner": "Tapam"
+          }
+        ]
+      },
+      {
+        "name": "Optimize existing pages (Round 1)",
+        "items": [
+          {
+            "text": "Select the 10 priority pages",
+            "status": "done",
+            "detail": "Homepage, Private Lessons, Pricing, Piano, Voice, Guitar, DJ, Music Production, DJ1 Fundamentals, Watercolor Class",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Page research for all 10 pages",
+            "status": "doing",
+            "detail": "For each page: review current content, study top-ranking competitor pages, find content gaps and questions people ask · Piano done, 9 to go",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Create the page format — Piano sample",
+            "status": "done",
+            "detail": "Current vs. recommended structure, title, new sections (levels, theory, styles, formats), FAQs, keyword placement — direction approved Oct 7",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Piano page — draft in Webflow",
+            "status": "doing",
+            "detail": "Existing design kept; instructor section moved lower · review on Mon Oct 12",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Content recommendations for the other 9 pages",
+            "status": "doing",
+            "detail": "Same approved format applied to each page with its own keywords, sections and FAQs",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Optimize content on all 10 pages",
+            "status": "doing",
+            "detail": "Titles, meta descriptions, headings, body copy, FAQs, image alt text, keyword placement",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Review with Lorie → publish → request indexing",
+            "status": "todo",
+            "detail": "Page-by-page sign-off, then submit to Google Search Console",
+            "owner": "Tapam / Lorie"
+          },
+          {
+            "text": "Internal links between existing + new pages",
+            "status": "todo",
+            "detail": "Each subject page ↔ its LA page",
+            "owner": "Tapam"
+          }
+        ]
+      },
+      {
+        "name": "Create new LA pages (Round 1)",
+        "items": [
+          {
+            "text": "Page research for the 10 LA pages",
+            "status": "todo",
+            "detail": "Local competitors, what ranks in LA search results, Local Pack, questions people ask",
+            "owner": "Tapam"
+          },
+          {
+            "text": "LA page template in Webflow",
+            "status": "todo",
+            "detail": "Reuses the existing design system",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Content briefs for the 10 LA pages",
+            "status": "todo",
+            "detail": "Sections, keywords, FAQs and local proof points per page",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Write + build the 10 LA pages",
+            "status": "todo",
+            "detail": "LA Hub, Music Lessons, Art Classes, Piano, Voice, Guitar, DJ & Music Production, Silver Lake, Echo Park & Atwater Village, Glendale & Burbank",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Copy approval → publish → submit to Google",
+            "status": "todo",
+            "detail": "Published pages",
+            "owner": "Tapam / Lorie"
+          }
+        ]
+      },
+      {
+        "name": "Google Business Profile & local",
+        "items": [
+          {
+            "text": "GBP audit",
+            "status": "done",
+            "detail": "8 tabs · 26 findings · 23-action 90-day roadmap · scorecard 4.35/10",
+            "owner": "Tapam"
+          },
+          {
+            "text": "NAP & citation verification",
+            "status": "done",
+            "detail": "Name / address / phone checked across directories — mismatch and Yelp correction found",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Client-ready audit version",
+            "status": "done",
+            "detail": "Rewritten for direct sharing, with summary and scorecard up front",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Review responses with keywords + new photos",
+            "status": "doing",
+            "detail": "More than half of reviews answered · log changes in the audit file",
+            "owner": "Lorie"
+          },
+          {
+            "text": "Photo plan: Louder vs. Conservatory listing",
+            "status": "todo",
+            "detail": "Answer on shared vs. distinct photos across the two listings",
+            "owner": "Tapam"
+          },
+          {
+            "text": "GBP fixes",
+            "status": "todo",
+            "detail": "Description, services, categories, NAP + Yelp fix",
+            "owner": "Tapam"
+          }
+        ]
+      },
+      {
+        "name": "Later (not in current budget)",
+        "items": [
+          {
+            "text": "Optimize the other existing pages",
+            "status": "later",
+            "detail": "21 pages — Painting, Drawing, Ceramics, Spanish, French, etc.",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Build more LA pages",
+            "status": "later",
+            "detail": "9 pages — Ceramics first (biggest opportunity)",
+            "owner": "Tapam"
+          },
+          {
+            "text": "Decide on candidate LA pages",
+            "status": "later",
+            "detail": "10 candidates — Violin, ASL, Italian, Cello, etc.",
+            "owner": "Tapam"
+          },
+          {
+            "text": "New York pages",
+            "status": "later",
+            "detail": "After LA is performing",
+            "owner": "Tapam"
+          }
+        ]
+      }
+    ]
+  },
+  "focus": [
+    {
+      "emoji": "🏗️",
+      "title": "Building your new homepage, Private Lessons and Group Classes pages",
+      "note": "On a test site first. You'll review before anything goes live.",
+      "page": "home"
+    },
+    {
+      "emoji": "🧩",
+      "title": "New private lesson template for all 22 subjects",
+      "note": "Waiting on original instructor photos from you.",
+      "page": "private-template"
+    },
+    {
+      "emoji": "✍️",
+      "title": "Finishing page copy: Watercolor is the last of 10",
+      "note": "Plus your answers on Voice, Music Production, DJ1 and Ceramics.",
+      "task": "CONTENT-10"
+    },
+    {
+      "emoji": "🔧",
+      "title": "Technical clean-up so Google can show every page",
+      "note": "Including a hidden-page setting found on Private Lessons.",
+      "task": "SEO-9"
+    }
+  ]
 }

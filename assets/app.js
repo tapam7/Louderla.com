@@ -24,7 +24,10 @@
     tab: "overview",
     viewMode: {},
     search: "",
-    openTask: null
+    openTask: null,
+    openPage: null,
+    showAllAsks: false,
+    showPlan: false
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -220,19 +223,19 @@
     const el = $("#attention");
     if (!waiting.length) {
       el.innerHTML = `
-        <div class="section-head"><div><h2>Your to-do</h2></div></div>
+        <div class="section-head"><div><h2>👋 Needs you</h2></div></div>
         <div class="allclear"><b>You're all caught up 🎉</b>Nothing needs you right now. We'll put anything new right here.</div>`;
       return;
     }
     el.innerHTML = `
       <div class="section-head">
         <div>
-          <h2>Your to-do <span class="pill-count">${waiting.length}</span></h2>
-          <p>Quick approvals and things we need from you. Each one takes a minute or two.</p>
+          <h2>👋 Needs you <span class="pill-count">${waiting.length}</span></h2>
+          <p>Quick approvals and answers. Each takes a minute or two.</p>
         </div>
       </div>
       <div class="ask-grid">
-        ${waiting.map(t => {
+        ${waiting.slice(0, state.showAllAsks ? waiting.length : 3).map(t => {
           const s = section(t.section);
           const isApprove = t.status === "review";
           return `
@@ -252,6 +255,178 @@
             </div>
           </article>`;
         }).join("")}
+      </div>
+      ${waiting.length > 3 ? `<div class="more-row"><button class="btn btn-ghost btn-sm" data-toggle-asks>${state.showAllAsks ? "Show fewer" : `Show all ${waiting.length} →`}</button></div>` : ""}`;
+  }
+
+  /* ---------------- Now in focus ---------------- */
+  function renderFocus() {
+    const f = state.project.focus || [], el = $("#focus");
+    if (!f.length) { el.innerHTML = ""; return; }
+    el.innerHTML = `
+      <div class="section-head"><div><h2>🎯 Now in focus</h2><p>What we're working on right now.</p></div></div>
+      <div class="focus-list">${f.map((x, i) => `
+        <button class="focus-item" ${x.page ? `data-page="${esc(x.page)}"` : x.task ? `data-open="${esc(x.task)}"` : ""}>
+          <span class="fi-num">${i + 1}</span>
+          <span class="fi-body"><b>${x.emoji ? esc(x.emoji) + " " : ""}${esc(x.title)}</b><small>${esc(x.note || "")}</small></span>
+          <span class="fi-go">→</span>
+        </button>`).join("")}</div>`;
+  }
+
+  /* ---------------- Wins strip ---------------- */
+  function renderWins() {
+    const wins = state.project.wins || [];
+    const el = $("#wins");
+    if (!wins.length) { el.innerHTML = ""; return; }
+    el.innerHTML = `
+      <div class="section-head"><div><h2>💪 Value delivered so far</h2><p>The groundwork behind every change you see.</p></div></div>
+      <div class="wins-row">${wins.map(w => `
+        <div class="win" title="${esc(w.source || "")}"><b>${esc(w.value)}</b><span>${esc(w.label)}</span></div>`).join("")}
+      </div>`;
+  }
+
+  /* ---------------- Redesign tracker ---------------- */
+  function stageIndex(stage) { return Math.max(0, (state.project.redesign.stages || []).indexOf(stage)); }
+  function stepper(stage, big = false) {
+    const stages = state.project.redesign.stages || [];
+    const cur = stageIndex(stage);
+    return `<ol class="stepper ${big ? "big" : ""}" aria-label="Stage: ${esc(stage)}">${stages.map((st, i) => `
+      <li class="${i < cur ? "past" : i === cur ? "now" : ""}"><i></i><span>${esc(st)}</span></li>`).join("")}</ol>`;
+  }
+  function pageWaiting(pg) {
+    const all = tasks();
+    return (pg.tasks || []).map(id => all.find(t => t.id === id)).filter(t => t && (t.status === "review" || t.status === "input"));
+  }
+  function renderRedesign() {
+    const rd = state.project.redesign;
+    const el = $("#redesign");
+    if (!rd || !rd.pages) { el.innerHTML = ""; return; }
+    const live = rd.pages.filter(p => p.stage === "Live").length;
+    el.innerHTML = `
+      <div class="section-head">
+        <div>
+          <h2>🎨 Website redesign, page by page</h2>
+          <p>${esc(rd.intro)}</p>
+        </div>
+        <div class="rd-score"><b>${live}</b>/<span>${rd.pages.length}</span> live</div>
+      </div>
+      <div class="rd-grid">${rd.pages.map(pg => {
+        const wait = pageWaiting(pg);
+        const done = pg.changes.filter(c => c.done).length;
+        const isLive = pg.stage === "Live";
+        return `
+        <article class="rd-card ${isLive ? "is-live" : ""}">
+          <div class="rd-top">
+            <span class="rd-type">${pg.emoji} ${esc(pg.type)} · ${esc(pg.count)}</span>
+            ${wait.length ? `<span class="flag-inline">${wait.length} for you</span>` : ""}
+          </div>
+          <h3 data-page="${esc(pg.id)}">${esc(pg.name)}</h3>
+          ${stepper(pg.stage)}
+          <p class="rd-sum">${esc(pg.summary)}</p>
+          <div class="rd-foot">
+            <span class="rd-count">${done}/${pg.changes.length} changes done</span>
+            <span class="rd-actions">
+              ${pg.url ? `<a class="btn btn-ghost btn-sm" href="${esc(safeUrl(pg.url))}" target="_blank" rel="noopener">${isLive ? "View live ↗" : "Current page ↗"}</a>` : ""}
+              <button class="btn btn-primary btn-sm" data-page="${esc(pg.id)}">Details</button>
+            </span>
+          </div>
+        </article>`;
+      }).join("")}</div>`;
+  }
+
+  /* ---------------- Plan: everything done so far ---------------- */
+  function renderPlan() {
+    const pl = state.project.plan, el = $("#plan");
+    if (!pl || !pl.groups) { el.innerHTML = ""; return; }
+    const items = pl.groups.flatMap(g => g.items).filter(i => i.status !== "later");
+    const done = items.filter(i => i.status === "done").length;
+    const icon = { done: "✓", doing: "●", todo: "○", later: "…" };
+    const label = { done: "Done", doing: "In progress", todo: "Up next", later: "Later" };
+    if (!state.showPlan) {
+      el.innerHTML = `<div class="more-row"><button class="btn btn-ghost" data-toggle-plan>📋 See the full work log: ${done} of ${items.length} plan tasks done →</button></div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="plan-head">
+        <div><h3>📋 ${esc(pl.title)}</h3><p>${esc(pl.source)}</p></div>
+        <button class="btn btn-ghost btn-sm" data-toggle-plan>Hide</button>
+      </div>
+      <div class="plan-list">${pl.groups.map(g => {
+        const n = g.items.filter(i => i.status === "done").length;
+        const later = g.items.every(i => i.status === "later");
+        const pct = g.items.length ? Math.round(n / g.items.length * 100) : 0;
+        return `
+        <details class="plan-group ${later ? "is-later" : ""}">
+          <summary>
+            <span class="pg-name">${esc(g.name)}</span>
+            <span class="pg-meta">${later ? `${g.items.length} ideas` : `${n} of ${g.items.length} done`}</span>
+            ${later ? "" : `<span class="progress pg-bar" style="--c:${pct === 100 ? "var(--ok)" : "var(--ink)"}"><i data-w="${pct}"></i></span>`}
+          </summary>
+          <ul class="plan-items">${g.items.map(i => `
+            <li class="pi-${i.status}">
+              <span class="pi-icon" title="${label[i.status]}">${icon[i.status]}</span>
+              <div><b>${esc(i.text)}</b>${i.detail ? `<small>${esc(i.detail)}</small>` : ""}</div>
+              <span class="pi-st">${label[i.status]}</span>
+            </li>`).join("")}</ul>
+        </details>`;
+      }).join("")}</div>`;
+    requestAnimationFrame(() => $$("#plan .progress > i[data-w]").forEach(i => { i.style.width = i.dataset.w + "%"; }));
+  }
+
+  function openPageDrawer(id) {
+    state.openTask = null;
+    state.openPage = id;
+    renderPageDrawer(id);
+    $("#scrim").hidden = false;
+    const d = $("#drawer");
+    d.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => { d.classList.add("open"); $(".close", d)?.focus(); });
+  }
+
+  function renderPageDrawer(id) {
+    const pg = (state.project.redesign.pages || []).find(p => p.id === id);
+    if (!pg) return closeDrawer();
+    const all = tasks();
+    const linked = (pg.tasks || []).map(t => all.find(x => x.id === t)).filter(Boolean);
+    const wait = linked.filter(t => t.status === "review" || t.status === "input");
+    const kindCls = { ok: "st-done", you: "st-input", fix: "st-review", plan: "st-todo" };
+    $("#drawer").innerHTML = `
+      <div class="drawer-head">
+        <div class="top">
+          <span class="mini-tag" style="--c:#ff4d2e">${pg.emoji} ${esc(pg.type)} · ${esc(pg.count)}</span>
+          <button class="close" data-close aria-label="Close">×</button>
+        </div>
+        <h2 id="drawer-title">${esc(pg.name)}</h2>
+        <div style="margin-top:14px">${stepper(pg.stage, true)}</div>
+      </div>
+      <div class="drawer-body">
+        <div class="explain"><h4>Where it's at</h4><p>${esc(pg.summary)}</p></div>
+        ${wait.length ? `<div class="ask-box"><h4>Waiting on you</h4>${wait.map(t => `
+          <div class="wait-row"><p>${esc(t.title)}</p>
+            ${t.status === "review"
+              ? `<span><button class="btn btn-approve btn-sm" data-approve="${esc(t.id)}">✓ Approve</button> <button class="btn btn-change btn-sm" data-changes="${esc(t.id)}">Changes</button></span>`
+              : `<button class="btn btn-send btn-sm" data-input="${esc(t.id)}">↑ Send it</button>`}
+          </div>`).join("")}</div>` : ""}
+        <div class="explain"><h4>What's changing</h4>
+          <ul class="checks big">${pg.changes.map(c => `<li class="${c.done ? "done" : ""}">${esc(c.text)}</li>`).join("")}</ul>
+        </div>
+        ${pg.url || pg.link ? `<div style="display:grid;gap:8px;margin-bottom:12px">
+          ${pg.url ? `<a class="deliverable" href="${esc(safeUrl(pg.url))}" target="_blank" rel="noopener"><span>🌐 ${pg.stage === "Live" ? "See it live" : "See the current page"}</span><span>↗</span></a>` : ""}
+          ${pg.link ? `<a class="deliverable" href="${esc(safeUrl(pg.link.url))}" target="_blank" rel="noopener"><span>📄 ${esc(pg.link.label)}</span><span>↗</span></a>` : ""}
+        </div>` : ""}
+        ${pg.subpages ? `<div class="thread"><h4>Pages (${pg.subpages.length})</h4>
+          <div class="sub-list">${pg.subpages.map(sp => `
+            <div class="sub-row">
+              ${sp.url ? `<a href="${esc(safeUrl(sp.url))}" target="_blank" rel="noopener">${esc(sp.name)} ↗</a>` : `<span>${esc(sp.name)}</span>`}
+              <span class="status ${kindCls[sp.kind] || "st-todo"}">${esc(sp.note)}</span>
+            </div>`).join("")}</div>
+          ${pg.subpagesNote ? `<p class="hint">${esc(pg.subpagesNote)}</p>` : ""}
+        </div>` : ""}
+        ${linked.length ? `<div class="thread"><h4>Related tasks</h4>
+          <div class="list">${linked.map(t => { const s = section(t.section); return `
+            <button class="list-row" style="--c:${s.color};grid-template-columns:1fr auto" data-open="${esc(t.id)}">
+              <span class="t"><i></i>${esc(t.title)}</span><span>${statusPill(t)}</span>
+            </button>`; }).join("")}</div></div>` : ""}
       </div>`;
   }
 
@@ -271,10 +446,15 @@
 
   function render() {
     renderHero();
+    renderWins();
     renderAttention();
+    renderFocus();
+    renderRedesign();
+    renderPlan();
     renderTabs();
     renderView();
     if (state.openTask) renderDrawer(state.openTask);
+    else if (state.openPage) renderPageDrawer(state.openPage);
   }
 
   /* ---------------- Views ---------------- */
@@ -539,6 +719,7 @@
   function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
 
   function openDrawer(id) {
+    state.openPage = null;
     state.openTask = id;
     renderDrawer(id);
     $("#scrim").hidden = false;
@@ -548,6 +729,7 @@
   }
   function closeDrawer() {
     state.openTask = null;
+    state.openPage = null;
     const d = $("#drawer");
     d.classList.remove("open");
     d.setAttribute("aria-hidden", "true");
@@ -838,8 +1020,11 @@
   }
 
   document.addEventListener("click", e => {
-    const el = e.target.closest("[data-tab],[data-open],[data-approve],[data-changes],[data-input],[data-mode],[data-close],[data-modal-close],[data-message]");
+    const el = e.target.closest("[data-page],[data-toggle-plan],[data-toggle-asks],[data-tab],[data-open],[data-approve],[data-changes],[data-input],[data-mode],[data-close],[data-modal-close],[data-message]");
     if (!el) return;
+    if (el.dataset.page) return openPageDrawer(el.dataset.page);
+    if (el.hasAttribute("data-toggle-plan")) { state.showPlan = !state.showPlan; renderPlan(); if (state.showPlan) $("#plan").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (el.hasAttribute("data-toggle-asks")) { state.showAllAsks = !state.showAllAsks; return renderAttention(); }
     if (el.dataset.tab) return setTab(el.dataset.tab);
     if (el.dataset.open) return openDrawer(el.dataset.open);
     if (el.dataset.approve) return modalApprove(el.dataset.approve);
@@ -871,7 +1056,7 @@
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (!$("#modal").hidden) closeModal();
-    else if (state.openTask) closeDrawer();
+    else if (state.openTask || state.openPage) closeDrawer();
   });
   $("#message-btn").addEventListener("click", modalMessage);
   $("#help-btn").addEventListener("click", modalHelp);
