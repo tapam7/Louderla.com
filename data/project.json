@@ -57,7 +57,7 @@
     {
       "name": "More pages & New York",
       "dates": null,
-      "summary": "Other subjects, more LA pages (Ceramics first) and New York, once LA is performing.",
+      "summary": "Optimize the other existing pages, then New York once LA is performing.",
       "status": "later"
     }
   ],
@@ -1565,18 +1565,6 @@
             "text": "Optimize the other existing pages",
             "status": "later",
             "detail": "21 pages — Painting, Drawing, Ceramics, Spanish, French, etc.",
-            "owner": "Tapam"
-          },
-          {
-            "text": "Build more LA pages",
-            "status": "later",
-            "detail": "9 pages — Ceramics first (biggest opportunity)",
-            "owner": "Tapam"
-          },
-          {
-            "text": "Decide on candidate LA pages",
-            "status": "later",
-            "detail": "10 candidates — Violin, ASL, Italian, Cello, etc.",
             "owner": "Tapam"
           },
           {
