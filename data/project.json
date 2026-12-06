@@ -10,7 +10,7 @@
     "role": "SEO, AI Search & CRO"
   },
   "lastUpdated": "2026-12-06",
-  "headline": "New copy is ready for 9 of your 10 priority pages, your 14 group class pages are live on the new design, and the redesigned homepage and lesson pages are being built.",
+  "headline": "SEO and AI-search optimized content is ready for 9 of your 10 priority pages, 10 new Los Angeles location pages are being created, and your redesigned pages are being built. All 14 class pages are already live.",
   "phases": [
     {
       "name": "Discovery & strategy",
@@ -25,9 +25,9 @@
       "status": "done"
     },
     {
-      "name": "Page copy for 10 priority pages",
+      "name": "Optimized content for 10 priority pages",
       "dates": "Oct–Nov 2026",
-      "summary": "New, search-friendly copy written for 9 of 10 pages. Watercolor Class is next.",
+      "summary": "SEO and AI-search optimized content ready for 9 of 10 pages. Built on in-depth keyword research, your target audience and Louder's teaching expertise. Watercolor Class is next.",
       "status": "current"
     },
     {
@@ -51,8 +51,8 @@
     {
       "name": "New Los Angeles pages",
       "dates": null,
-      "summary": "10 new pages for LA searches, like piano lessons in Los Angeles and your neighborhoods.",
-      "status": "next"
+      "summary": "10 new location pages for Los Angeles searches (like 'piano lessons Los Angeles' and your neighborhoods), with keyword-focused, SEO and AI-search optimized content being created now.",
+      "status": "current"
     },
     {
       "name": "More pages & New York",
@@ -88,7 +88,7 @@
       "name": "Content",
       "emoji": "✍️",
       "color": "#00A676",
-      "plain": "Helpful pages and articles that answer what future students are asking."
+      "plain": "SEO and AI-search optimized content, built on keyword research, your audience and Louder's expertise, for existing and new pages."
     },
     {
       "id": "tech",
@@ -150,13 +150,13 @@
     {
       "id": "SEO-5",
       "section": "seo",
-      "title": "Create 10 new Los Angeles pages",
-      "status": "todo",
+      "title": "10 new Los Angeles location pages",
+      "status": "doing",
       "priority": "medium",
       "due": null,
-      "updated": "2026-10-08",
-      "what": "Pages for LA music lessons, art classes, piano, voice, guitar, DJ, plus Silver Lake, Echo Park & Atwater Village, and Glendale & Burbank.",
-      "why": "Today no page can rank for searches like 'piano lessons Los Angeles'."
+      "updated": "2026-12-06",
+      "what": "Keyword-focused, SEO and AI-search optimized content is being created for 10 new pages: LA hub, music lessons, art classes, piano, voice, guitar, DJ & music production, plus Silver Lake, Echo Park & Atwater Village, and Glendale & Burbank.",
+      "why": "Today no page can rank for local searches like 'piano lessons Los Angeles'. These pages are built to win them, on Google and in AI answers."
     },
     {
       "id": "SEO-6",
@@ -200,7 +200,7 @@
       "priority": "medium",
       "due": null,
       "updated": "2026-11-27",
-      "what": "Copy states clear facts (prices, lesson lengths, locations, how lessons work) and short FAQs, each answered once.",
+      "what": "The new content states clear facts (prices, lesson lengths, locations, how lessons work) and short FAQs, each answered once.",
       "why": "Makes it easy for Google's AI answers and chat assistants to describe Louder correctly."
     },
     {
@@ -300,151 +300,151 @@
     {
       "id": "CONTENT-1",
       "section": "content",
-      "title": "Piano lessons page copy",
+      "title": "Piano page: optimized content",
       "status": "done",
       "priority": "high",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy, headings and Google title for the Piano page.",
+      "what": "SEO and AI-search optimized content, headings and Google title for the Piano page. Built on in-depth keyword research, your target audience and Louder's teaching expertise.",
       "why": "Piano is a signature subject and a high-demand search.",
       "link": {
-        "label": "Piano copy",
+        "label": "Piano content",
         "url": "https://docs.google.com/document/d/19vLGvZL5aS0YuRsw_DHmfq8XeUhfV_-_Y6n1dmRE_P0/edit"
       }
     },
     {
       "id": "CONTENT-2",
       "section": "content",
-      "title": "Voice lessons page copy",
+      "title": "Voice page: optimized content",
       "status": "input",
       "priority": "high",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy is ready.",
+      "what": "SEO and AI-search optimized content is ready. Built on in-depth keyword research, your target audience and Louder's teaching expertise.",
       "why": "Voice is a signature subject with strong search demand.",
       "ask": "Do you offer voice lessons in New York?",
       "link": {
-        "label": "Voice copy",
+        "label": "Voice content",
         "url": "https://docs.google.com/document/d/1hj4oUh6E-a_KfbBhTchayiABvvoCWbIPeQO2TD8EStc/edit"
       }
     },
     {
       "id": "CONTENT-3",
       "section": "content",
-      "title": "Music Production page copy",
+      "title": "Music Production page: optimized content",
       "status": "input",
       "priority": "medium",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy is ready.",
+      "what": "SEO and AI-search optimized content is ready. Built on in-depth keyword research, your target audience and Louder's teaching expertise.",
       "why": "Music production has big national search demand.",
       "ask": "Does any music production instructor teach kids or teens?",
       "link": {
-        "label": "Music Production copy",
+        "label": "Music Production content",
         "url": "https://docs.google.com/document/d/1sChikMwtHAyfZipx5638N3t8AgLVaAlvE48IfKk9QeQ/edit"
       }
     },
     {
       "id": "CONTENT-4",
       "section": "content",
-      "title": "DJ1 Fundamentals class page copy",
+      "title": "DJ1 Fundamentals class: optimized content",
       "status": "input",
       "priority": "medium",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy is ready; the FAQ needs a few facts.",
+      "what": "SEO and AI-search optimized content is ready; the FAQ needs a few facts from you.",
       "why": "DJ is a signature subject.",
       "ask": "What gear and software do you use, how big is the class, what happens if someone misses a class, and do students bring their own music?",
       "link": {
-        "label": "DJ1 copy",
+        "label": "DJ1 content",
         "url": "https://docs.google.com/document/d/1eZqT0wjDoGM3spliJR7Pja3V1eLWsYMaHB5uF0KZy4E/edit"
       }
     },
     {
       "id": "CONTENT-5",
       "section": "content",
-      "title": "Ceramics lessons page copy",
+      "title": "Ceramics page: optimized content",
       "status": "input",
       "priority": "medium",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy is ready.",
+      "what": "SEO and AI-search optimized content is ready. Built on in-depth keyword research, your target audience and Louder's teaching expertise.",
       "why": "Ceramics has the biggest local search demand of all subjects.",
       "ask": "Can you confirm there's no wheel throwing, whether clay and underglaze are included, and how tiles are fired?",
       "link": {
-        "label": "Ceramics copy",
+        "label": "Ceramics content",
         "url": "https://docs.google.com/document/d/1If4c3Y4TPjKgkbc-u-PG_5pCUtQWl5G4T8lJ4nFvdgQ/edit"
       }
     },
     {
       "id": "CONTENT-6",
       "section": "content",
-      "title": "Painting lessons page copy",
+      "title": "Painting page: optimized content",
       "status": "done",
       "priority": "medium",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy with all four painting instructors.",
+      "what": "SEO and AI-search optimized content, featuring all four painting instructors.",
       "why": "Supports watercolor and painting searches.",
       "link": {
-        "label": "Painting copy",
+        "label": "Painting content",
         "url": "https://docs.google.com/document/d/1fggy0swFVa3t3E8O9KB2nE6FshDMpmV2t8oJu7UAHUE/edit"
       }
     },
     {
       "id": "CONTENT-7",
       "section": "content",
-      "title": "Homepage copy",
+      "title": "Homepage: optimized content",
       "status": "done",
       "priority": "high",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New copy added without removing anything already on the page.",
+      "what": "SEO and AI-search optimized content, added without removing anything already on the page.",
       "why": "Your homepage is #2 in local maps for 'music and art lessons' and can win more.",
       "link": {
-        "label": "Homepage copy",
+        "label": "Homepage content",
         "url": "https://docs.google.com/document/d/1Iu-oiTANKlzHiQziRUncwQHXHD1CmtLsV2hOU1N5c8w/edit"
       }
     },
     {
       "id": "CONTENT-8",
       "section": "content",
-      "title": "Private Lessons page copy",
+      "title": "Private Lessons page: optimized content",
       "status": "done",
       "priority": "high",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New intro, sections and FAQ added to the existing page.",
+      "what": "New intro, sections and FAQ: SEO and AI-search optimized content added to the existing page.",
       "why": "Helps Google and visitors understand all 22 subjects.",
       "link": {
-        "label": "Private Lessons copy",
+        "label": "Private Lessons content",
         "url": "https://docs.google.com/document/d/1YxfsZMdVHGblxx4liFUjfKoCg8sHo0C26Y7g7Y0oH0c/edit"
       }
     },
     {
       "id": "CONTENT-9",
       "section": "content",
-      "title": "Group Classes page copy",
+      "title": "Group Classes page: optimized content",
       "status": "done",
       "priority": "high",
       "due": null,
       "updated": "2026-11-27",
-      "what": "New intro, how classes work, classes by subject and FAQ.",
+      "what": "New intro, how classes work, classes by subject and FAQ: SEO and AI-search optimized content.",
       "why": "Helps people find the right class and enroll.",
       "link": {
-        "label": "Group Classes copy",
+        "label": "Group Classes content",
         "url": "https://docs.google.com/document/d/15UXQFxKy7CkRfYvejkMty2yIzWNgtzTTCFzGJTw-SCo/edit"
       }
     },
     {
       "id": "CONTENT-10",
       "section": "content",
-      "title": "Watercolor Class page copy",
+      "title": "Watercolor Class: optimized content",
       "status": "todo",
       "priority": "high",
       "due": null,
       "updated": "2026-11-27",
-      "what": "The last of the 10 priority pages; also decides which watercolor page Google should rank.",
+      "what": "The last of the 10 priority pages. This also decides which watercolor page Google should rank.",
       "why": "Watercolor is a signature subject, and similar pages shouldn't compete."
     },
     {
@@ -583,14 +583,14 @@
     },
     {
       "id": "pages-copy-ready",
-      "label": "Priority pages with new copy",
+      "label": "Priority pages with optimized content",
       "value": 9,
       "unit": "of 10",
       "change": null,
       "trend": [
         9
       ],
-      "plain": "New search-friendly copy written for 9 of 10 priority pages; Watercolor is next. As of Nov 27, 2026.",
+      "plain": "SEO and AI-search optimized content ready for 9 of 10 priority pages; Watercolor is next. As of Nov 27, 2026.",
       "sample": false
     },
     {
@@ -637,7 +637,7 @@
     },
     {
       "date": "2026-11-01",
-      "title": "Ceramics and Painting copy ready",
+      "title": "Ceramics and Painting content ready",
       "body": "Instructors now appear near the top, as you asked, and booking points to Conductly.",
       "tags": [
         "content"
@@ -701,7 +701,7 @@
     },
     {
       "value": "9/10",
-      "label": "priority pages with new copy",
+      "label": "priority pages with SEO & AI-search optimized content",
       "source": "Nov 27"
     },
     {
@@ -711,7 +711,7 @@
     }
   ],
   "redesign": {
-    "intro": "Every page we're redesigning, where it is right now, and what's changing. Nothing goes live on your site until you've reviewed it.",
+    "intro": "Every page we're redesigning or creating, where it is right now, and what's changing. Nothing goes live on your site until you've reviewed it.",
     "stages": [
       "Design",
       "Approved",
@@ -735,7 +735,7 @@
             "done": true
           },
           {
-            "text": "New search-friendly copy, keeping everything already on the page",
+            "text": "SEO and AI-search optimized content, keeping everything already on the page",
             "done": true
           },
           {
@@ -766,7 +766,7 @@
         "stage": "Building",
         "count": "Lists all 22 subjects",
         "url": "https://www.louderla.com/private-lessons",
-        "summary": "Editorial design approved Nov 27; new copy ready.",
+        "summary": "Editorial design approved Nov 27; SEO and AI-search optimized content ready.",
         "changes": [
           {
             "text": "New Editorial design, approved Nov 27",
@@ -801,7 +801,7 @@
         "stage": "Building",
         "count": "Lists all 14 classes",
         "url": "https://www.louderla.com/group-classes",
-        "summary": "Editorial design approved Nov 27; new copy ready.",
+        "summary": "Editorial design approved Nov 27; SEO and AI-search optimized content ready.",
         "changes": [
           {
             "text": "New Editorial design, approved Nov 27",
@@ -831,7 +831,7 @@
         "name": "Private lesson pages",
         "stage": "Building",
         "count": "22 subject pages",
-        "summary": "One approved template upgrades all 22 subject pages at once. New copy is ready for Piano, Voice, Music Production, Ceramics and Painting.",
+        "summary": "One approved template upgrades all 22 subject pages at once. SEO and AI-search optimized content is ready for Piano, Voice, Music Production, Ceramics and Painting.",
         "changes": [
           {
             "text": "Design approved",
@@ -858,7 +858,7 @@
             "done": false
           },
           {
-            "text": "New copy for 5 priority subjects",
+            "text": "SEO and AI-search optimized content for 5 priority subjects",
             "done": true
           },
           {
@@ -879,13 +879,13 @@
           {
             "name": "Piano",
             "url": "https://www.louderla.com/private-lessons/piano",
-            "note": "Copy ready",
+            "note": "Optimized content ready",
             "kind": "ok"
           },
           {
             "name": "Voice",
             "url": "https://www.louderla.com/private-lessons/voice",
-            "note": "Copy ready · 1 question for you",
+            "note": "Optimized content ready · 1 question for you",
             "kind": "you"
           },
           {
@@ -909,7 +909,7 @@
           {
             "name": "Music Production",
             "url": "https://www.louderla.com/private-lessons/music-production",
-            "note": "Copy ready · 1 question for you",
+            "note": "Optimized content ready · 1 question for you",
             "kind": "you"
           },
           {
@@ -969,7 +969,7 @@
           {
             "name": "Ceramics",
             "url": "https://www.louderla.com/private-lessons/ceramics",
-            "note": "Copy ready · questions for you",
+            "note": "Optimized content ready · questions for you",
             "kind": "you"
           },
           {
@@ -981,7 +981,7 @@
           {
             "name": "Painting",
             "url": "https://www.louderla.com/private-lessons/painting",
-            "note": "Copy ready",
+            "note": "Optimized content ready",
             "kind": "ok"
           },
           {
@@ -1018,7 +1018,7 @@
         "name": "Group class pages",
         "stage": "Live",
         "count": "14 class pages",
-        "summary": "The new template is live on all 14 class pages since Nov 18. A few small fixes are left, and new copy for DJ1 and Watercolor is in progress.",
+        "summary": "The new template is live on all 14 class pages since Nov 18. A few small fixes are left, and optimized content for DJ1 and Watercolor is in progress.",
         "changes": [
           {
             "text": "Enroll buttons up top, plus a sticky Enroll bar on phone and desktop",
@@ -1049,11 +1049,11 @@
             "done": false
           },
           {
-            "text": "DJ1 Fundamentals: new copy ready",
+            "text": "DJ1 Fundamentals: optimized content ready",
             "done": true
           },
           {
-            "text": "Watercolor: new copy next",
+            "text": "Watercolor: optimized content next",
             "done": false
           },
           {
@@ -1096,13 +1096,13 @@
           {
             "name": "Watercolor: Landscape of Dreams",
             "url": "https://www.louderla.com/group-classes/watercolor-landscape-of-dreams",
-            "note": "New copy is next",
+            "note": "Optimized content next",
             "kind": "plan"
           },
           {
             "name": "DJ1 Fundamentals",
             "url": "https://www.louderla.com/group-classes/dj-fundamentals",
-            "note": "Copy ready · questions for you",
+            "note": "Optimized content ready · questions for you",
             "kind": "you"
           },
           {
@@ -1149,6 +1149,109 @@
           }
         ],
         "subpagesNote": "Showing 12 of the 14 classes found on the site today."
+      },
+      {
+        "id": "la-pages",
+        "group": "New location pages",
+        "type": "New pages",
+        "emoji": "📍",
+        "name": "10 new Los Angeles pages",
+        "stage": "Building",
+        "count": "Los Angeles + neighborhoods",
+        "summary": "Brand-new location pages with keyword-focused, SEO and AI-search optimized content, being created now so Louder can win local searches across LA.",
+        "changes": [
+          {
+            "text": "Round 1 scope approved: 10 new LA pages",
+            "done": true
+          },
+          {
+            "text": "185 local keywords shortlisted; search volumes being measured",
+            "done": false
+          },
+          {
+            "text": "Research what ranks in LA, the map results and the questions people ask",
+            "done": false
+          },
+          {
+            "text": "Write SEO and AI-search optimized content for each page",
+            "done": false
+          },
+          {
+            "text": "Your approval, then publish and submit to Google",
+            "done": false
+          },
+          {
+            "text": "Link each subject page to its LA page",
+            "done": false
+          }
+        ],
+        "tasks": [
+          "SEO-5",
+          "SEO-2"
+        ],
+        "subpages": [
+          {
+            "name": "LA Hub",
+            "url": "",
+            "note": "Being created · 'music school los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "Music Lessons LA",
+            "url": "",
+            "note": "Being created · 'music lessons los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "Art Classes LA",
+            "url": "",
+            "note": "Being created · 'art classes los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "Piano Lessons LA",
+            "url": "",
+            "note": "Being created · 'piano lessons los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "Voice Lessons LA",
+            "url": "",
+            "note": "Being created · 'voice lessons los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "Guitar Lessons LA",
+            "url": "",
+            "note": "Being created · 'guitar lessons los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "DJ & Music Production LA",
+            "url": "",
+            "note": "Being created · 'dj lessons los angeles'",
+            "kind": "plan"
+          },
+          {
+            "name": "Silver Lake",
+            "url": "",
+            "note": "Being created · 'music lessons silver lake'",
+            "kind": "plan"
+          },
+          {
+            "name": "Echo Park & Atwater Village",
+            "url": "",
+            "note": "Being created · 'music lessons echo park'",
+            "kind": "plan"
+          },
+          {
+            "name": "Glendale & Burbank",
+            "url": "",
+            "note": "Being created · 'music lessons glendale'",
+            "kind": "plan"
+          }
+        ],
+        "subpagesNote": "Each page targets one main local search (shown in quotes)."
       }
     ]
   },
@@ -1391,7 +1494,7 @@
           {
             "text": "Optimize content on all 10 pages",
             "status": "doing",
-            "detail": "Titles, meta descriptions, headings, body copy, FAQs, image alt text, keyword placement",
+            "detail": "Titles, meta descriptions, headings, body content, FAQs, image alt text, keyword placement",
             "owner": "Tapam"
           },
           {
@@ -1436,7 +1539,7 @@
             "owner": "Tapam"
           },
           {
-            "text": "Copy approval → publish → submit to Google",
+            "text": "Content approval → publish → submit to Google",
             "status": "todo",
             "detail": "Published pages",
             "owner": "Tapam / Lorie"
@@ -1530,9 +1633,15 @@
     },
     {
       "emoji": "✍️",
-      "title": "Finishing page copy: Watercolor is the last of 10",
+      "title": "Finishing SEO & AI-search optimized content: Watercolor is the last of 10",
       "note": "Plus your answers on Voice, Music Production, DJ1 and Ceramics.",
       "task": "CONTENT-10"
+    },
+    {
+      "emoji": "📍",
+      "title": "Creating 10 new Los Angeles location pages",
+      "note": "Keyword-focused content for LA, piano, voice, guitar, DJ, art and your neighborhoods.",
+      "page": "la-pages"
     },
     {
       "emoji": "🔧",

@@ -305,7 +305,7 @@
     el.innerHTML = `
       <div class="section-head">
         <div>
-          <h2>🎨 Website redesign, page by page</h2>
+          <h2>🎨 Your website, page by page</h2>
           <p>${esc(rd.intro)}</p>
         </div>
         <div class="rd-score"><b>${live}</b>/<span>${rd.pages.length}</span> live</div>
