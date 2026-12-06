@@ -418,7 +418,7 @@ label.field > span { display: block; font-size: 13px; font-weight: 600; margin-b
 .redesign { margin-top: 36px; }
 .rd-score { font-family: var(--display); font-size: 15px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; white-space: nowrap; }
 .rd-score b { font-size: 22px; color: var(--ok); }
-.rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.rd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 .rd-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
 .rd-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--loud), var(--lime)); }
 .rd-card.is-live::before { background: var(--ok); }
@@ -511,6 +511,10 @@ label.field > span { display: block; font-size: 13px; font-weight: 600; margin-b
 .plan-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 12px; }
 .plan-head h3 { margin: 0; font-family: var(--display); font-size: 18px; }
 .plan-head p { margin: 2px 0 0; color: var(--ink-3); font-size: 13px; }
+
+
+.rd-group { margin: 18px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.rd-group:first-of-type { margin-top: 4px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {

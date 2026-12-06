@@ -310,7 +310,9 @@
         </div>
         <div class="rd-score"><b>${live}</b>/<span>${rd.pages.length}</span> live</div>
       </div>
-      <div class="rd-grid">${rd.pages.map(pg => {
+      ${[...new Set(rd.pages.map(p => p.group || ""))].map(grp => `
+      ${grp ? `<h3 class="rd-group">${esc(grp)}</h3>` : ""}
+      <div class="rd-grid">${rd.pages.filter(p => (p.group || "") === grp).map(pg => {
         const wait = pageWaiting(pg);
         const done = pg.changes.filter(c => c.done).length;
         const isLive = pg.stage === "Live";
@@ -331,7 +333,7 @@
             </span>
           </div>
         </article>`;
-      }).join("")}</div>`;
+      }).join("")}</div>`).join("")}`;
   }
 
   /* ---------------- Plan: everything done so far ---------------- */

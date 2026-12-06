@@ -722,11 +722,11 @@
     "pages": [
       {
         "id": "home",
-        "type": "New homepage",
+        "type": "Homepage",
         "emoji": "🏠",
         "name": "Homepage",
         "stage": "Building",
-        "count": "1 page",
+        "count": "louderla.com",
         "url": "https://www.louderla.com/",
         "summary": "Homepage V3 (approved Nov 27) is being built on a test site.",
         "changes": [
@@ -755,15 +755,16 @@
           "CRO-3",
           "CONTENT-7",
           "AI-2"
-        ]
+        ],
+        "group": "Homepage"
       },
       {
         "id": "private-hub",
         "type": "Category page",
         "emoji": "🎹",
-        "name": "Private Lessons page",
+        "name": "Private Lessons",
         "stage": "Building",
-        "count": "1 page",
+        "count": "Lists all 22 subjects",
         "url": "https://www.louderla.com/private-lessons",
         "summary": "Editorial design approved Nov 27; new copy ready.",
         "changes": [
@@ -789,15 +790,16 @@
           "CONTENT-8",
           "CRO-6",
           "SEO-9"
-        ]
+        ],
+        "group": "Category pages"
       },
       {
         "id": "group-hub",
         "type": "Category page",
         "emoji": "👥",
-        "name": "Group Classes page",
+        "name": "Group Classes",
         "stage": "Building",
-        "count": "1 page",
+        "count": "Lists all 14 classes",
         "url": "https://www.louderla.com/group-classes",
         "summary": "Editorial design approved Nov 27; new copy ready.",
         "changes": [
@@ -818,16 +820,18 @@
           "CRO-3",
           "CONTENT-9",
           "SEO-4"
-        ]
+        ],
+        "group": "Category pages"
       },
       {
-        "id": "private-template",
-        "type": "Template",
-        "emoji": "🧩",
-        "name": "Private lesson page template",
+        "id": "private-pages",
+        "group": "Lesson & class pages",
+        "type": "One template",
+        "emoji": "🎹",
+        "name": "Private lesson pages",
         "stage": "Building",
-        "count": "Used by 22 pages",
-        "summary": "One approved design that upgrades all 22 lesson pages at once.",
+        "count": "22 subject pages",
+        "summary": "One approved template upgrades all 22 subject pages at once. New copy is ready for Piano, Voice, Music Production, Ceramics and Painting.",
         "changes": [
           {
             "text": "Design approved",
@@ -852,78 +856,10 @@
           {
             "text": "Sharp instructor photos (originals needed)",
             "done": false
-          }
-        ],
-        "tasks": [
-          "CRO-4",
-          "CRO-5"
-        ]
-      },
-      {
-        "id": "group-template",
-        "type": "Template",
-        "emoji": "🧩",
-        "name": "Group class page template",
-        "stage": "Live",
-        "count": "Used by 14 pages",
-        "summary": "Live on all 14 class pages since Nov 18. A few small fixes are left.",
-        "changes": [
-          {
-            "text": "Enroll buttons up top, plus a sticky Enroll bar on phone and desktop",
-            "done": true
           },
-          {
-            "text": "Google rating and 'Taught by' instructor shown clearly",
-            "done": true
-          },
-          {
-            "text": "Every Enroll button checked, going to the right Conductly class",
-            "done": true
-          },
-          {
-            "text": "One main heading (H1) per page for Google",
-            "done": true
-          },
-          {
-            "text": "3 fixes: rating link, Un Cafecito date, Logic Pro X location",
-            "done": false
-          },
-          {
-            "text": "5 small spacing and size tweaks on phone and desktop",
-            "done": false
-          },
-          {
-            "text": "Optional extra sections (next session, FAQ, gallery…), shown on DJ1 first",
-            "done": false
-          }
-        ],
-        "tasks": [
-          "CRO-1",
-          "CRO-2",
-          "CRO-8",
-          "CRO-7"
-        ],
-        "link": {
-          "label": "Live QA sheet",
-          "url": "https://docs.google.com/spreadsheets/d/1sOiE2QwBTXZjWbY7eG6D304nmKbQ-Zbfko0xRxzXAtc/edit"
-        }
-      },
-      {
-        "id": "private-pages",
-        "type": "Individual pages",
-        "emoji": "🎻",
-        "name": "Private lesson pages",
-        "stage": "Building",
-        "count": "22 subjects",
-        "summary": "Each subject page moves to the new template. Round 1 copy is ready for Piano, Voice, Music Production, Ceramics and Painting.",
-        "changes": [
           {
             "text": "New copy for 5 priority subjects",
             "done": true
-          },
-          {
-            "text": "All 22 pages switch to the new template",
-            "done": false
           },
           {
             "text": "Your answers on Voice, Music Production and Ceramics",
@@ -931,6 +867,8 @@
           }
         ],
         "tasks": [
+          "CRO-4",
+          "CRO-5",
           "CONTENT-1",
           "CONTENT-2",
           "CONTENT-3",
@@ -1074,16 +1012,41 @@
       },
       {
         "id": "group-pages",
-        "type": "Individual pages",
+        "group": "Lesson & class pages",
+        "type": "One template",
         "emoji": "🎨",
         "name": "Group class pages",
         "stage": "Live",
-        "count": "14 classes",
-        "summary": "All live on the new design. New copy for DJ1 and Watercolor is in progress.",
+        "count": "14 class pages",
+        "summary": "The new template is live on all 14 class pages since Nov 18. A few small fixes are left, and new copy for DJ1 and Watercolor is in progress.",
         "changes": [
           {
-            "text": "All 14 classes live on the new design",
+            "text": "Enroll buttons up top, plus a sticky Enroll bar on phone and desktop",
             "done": true
+          },
+          {
+            "text": "Google rating and 'Taught by' instructor shown clearly",
+            "done": true
+          },
+          {
+            "text": "Every Enroll button checked, going to the right Conductly class",
+            "done": true
+          },
+          {
+            "text": "One main heading (H1) per page for Google",
+            "done": true
+          },
+          {
+            "text": "3 fixes: rating link, Un Cafecito date, Logic Pro X location",
+            "done": false
+          },
+          {
+            "text": "5 small spacing and size tweaks on phone and desktop",
+            "done": false
+          },
+          {
+            "text": "Optional extra sections (next session, FAQ, gallery…), shown on DJ1 first",
+            "done": false
           },
           {
             "text": "DJ1 Fundamentals: new copy ready",
@@ -1099,11 +1062,18 @@
           }
         ],
         "tasks": [
+          "CRO-1",
+          "CRO-2",
+          "CRO-8",
+          "CRO-7",
           "CONTENT-4",
           "CONTENT-10",
-          "TECH-2",
-          "CRO-2"
+          "TECH-2"
         ],
+        "link": {
+          "label": "Live QA sheet",
+          "url": "https://docs.google.com/spreadsheets/d/1sOiE2QwBTXZjWbY7eG6D304nmKbQ-Zbfko0xRxzXAtc/edit"
+        },
         "subpages": [
           {
             "name": "Knitting Class",
@@ -1554,9 +1524,9 @@
     },
     {
       "emoji": "🧩",
-      "title": "New private lesson template for all 22 subjects",
+      "title": "New private lesson page template, used by all 22 subjects",
       "note": "Waiting on original instructor photos from you.",
-      "page": "private-template"
+      "page": "private-pages"
     },
     {
       "emoji": "✍️",
