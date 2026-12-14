@@ -123,6 +123,7 @@
       comments: Object.values(pages).flatMap(p => p.comments).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
     };
   }
+  function driveThumb(u) { const m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u || ""); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200" : ""; }
   function reviewUrl(rv, n, id) { return rv.url + (n ? "#" + n + (id ? "~" + id : "") : ""); }
 
   function effective(task) {
@@ -158,6 +159,17 @@
     } catch (e) {
       console.warn("Could not load responses", e);
     }
+  }
+
+  // Responses saved before the responses link was set up (or while offline) are sent once it works.
+  // Design-review comments (LA-…) are sent by the review page itself, with their screenshots.
+  async function flushLocal() {
+    if (!CONFIG.responsesEndpoint) return false;
+    const pending = state.local.filter(r => !String(r.taskId).startsWith("LA-"));
+    for (const r of pending) {
+      try { await fetch(CONFIG.responsesEndpoint, { method: "POST", body: JSON.stringify(r) }); } catch (e) { break; }
+    }
+    return pending.length > 0;
   }
 
   async function submit(payload, file) {
@@ -496,7 +508,6 @@
   function feedbackHtml(pg, dr) {
     const names = {};
     (pg.subpages || []).forEach(sp => { if (sp.review) names[sp.review] = sp.name; });
-    const types = { design: "Design", content: "Content", both: "Design + content" };
     const open = dr.comments.filter(c => !c.resolved), done = dr.comments.length - open.length;
     return `<div class="thread"><h4>Design feedback (${open.length} open${done ? `, ${done} done` : ""})</h4>
       ${open.length ? `<div class="fb-list">${open.map(c => `
@@ -505,12 +516,13 @@
             ${c.pin ? `<span class="fb-pin">${c.pin}</span>` : ""}
             <b>${esc(c.n)} · ${esc(names[c.n] || c.meta.page || "Page")}</b>
             ${c.action === "changes" ? `<span class="fb-tag chg">Changes requested</span>` : ""}
-            ${types[c.meta.type] ? `<span class="fb-tag ${esc(c.meta.type)}">${types[c.meta.type]}</span>` : ""}
             ${c.pin ? `<span class="fb-tag">${c.meta.device === "m" ? "Mobile" : "Desktop"}</span>` : ""}
           </div>
           <small>${esc(c.name || "Client")} · ${esc(fmtDate(c.timestamp, { month: "short", day: "numeric" }))}${c.meta.where ? ` · near “${esc(c.meta.where)}”` : ""}</small>
           ${c.message ? `<p>${esc(c.message)}</p>` : ""}
-          ${c.shot ? `<img class="fb-shot" src="${esc(c.shot)}" alt="Screenshot">` : safeUrl(c.fileUrl) !== "#" ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>` : ""}
+          ${c.shot ? `<img class="fb-shot" src="${esc(c.shot)}" alt="Screenshot">`
+            : driveThumb(c.fileUrl) ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener"><img class="fb-shot" src="${esc(driveThumb(c.fileUrl))}" alt="Screenshot"></a>`
+            : safeUrl(c.fileUrl) !== "#" ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>` : ""}
           <a class="fb-open" href="${esc(safeUrl(reviewUrl(pg.review, c.n, c.id)))}">Show on the page →</a>
         </div>`).join("")}</div>` : `<p style="color:var(--ink-3)">No open comments yet. Comments pinned on the designs show up here.</p>`}
     </div>`;
@@ -1178,6 +1190,7 @@
     renderChrome();
     render();
     await fetchRemote();
+    if (await flushLocal()) await fetchRemote();
     render();
     if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) {
       setInterval(async () => { if (document.visibilityState === "visible") { await fetchRemote(); render(); } }, CONFIG.refreshSeconds * 1000);

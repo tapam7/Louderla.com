@@ -38,7 +38,7 @@ Every push to `main` republishes the site automatically.
 
 Until this step is done, the dashboard runs in **preview mode**: clicks only save in the browser they were made in.
 
-1. Create a new Google Sheet, for example "Louder Dashboard Responses".
+1. Open the Google Sheet "Louder Dashboard – Client Responses" in your Drive (already created for this), or create a new one.
 2. Open **Extensions → Apps Script**, delete the sample code, and paste in everything from `backend/apps-script.gs`.
 3. Optional: put your email in `NOTIFY_EMAIL` to get a short email each time the client responds.
 4. Click **Deploy → New deployment**, set the type to **Web app**, set *Execute as* to **Me**, and set *Who has access* to **Anyone**. Then click **Deploy** and allow the permissions.
@@ -47,6 +47,7 @@ Until this step is done, the dashboard runs in **preview mode**: clicks only sav
    responsesEndpoint: "https://script.google.com/macros/s/XXXX/exec",
    ```
 6. Commit and push. Approvals, comments and files now go into the Sheet, and uploaded files land in a Drive folder called **Louder Dashboard Uploads**.
+   Anything the client saved in preview mode before this is sent automatically the next time they open the page.
 
 The dashboard checks for new responses every 60 seconds while it's open.
 
@@ -75,7 +76,7 @@ Edit `data/project.json` on GitHub (pencil icon) or ask Claude to do it, then co
 ## Design reviews (la-review/)
 
 `la-review/` shows the 15 new Los Angeles page designs one by one, on desktop and mobile, exactly as in the design file.
-The client can pin a comment on any spot, mark it as design or content, attach a screenshot, request changes, and approve each page.
+The client can pin a comment on any spot, attach a screenshot, request changes, and approve each page.
 Comments and approvals are saved as responses (taskId `LA-01` … `LA-15`) and show up on the dashboard in the
 "15 new Los Angeles pages" card and in "Needs you" (task CRO-9 completes itself when all 15 pages are approved).
 

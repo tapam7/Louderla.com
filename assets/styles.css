@@ -552,8 +552,6 @@ label.field > span { display: block; font-size: 13px; font-weight: 600; margin-b
 .fb p { margin: 0; white-space: pre-wrap; word-wrap: break-word; font-size: 14px; line-height: 1.45; }
 .fb-pin { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; background: #ff4d2e; color: #fff; display: inline-grid; place-items: center; font-weight: 700; font-size: 11px; flex: none; }
 .fb-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; }
-.fb-tag.design { border-color: #9B4DFF; color: #7a2ee0; }
-.fb-tag.content { border-color: #3B5BFF; color: #2a45d6; }
 .fb-tag.chg { border-color: #ff4d2e; color: #c2311a; }
 .fb-shot { max-width: 100%; max-height: 200px; border: 1px solid var(--line); border-radius: 8px; justify-self: start; }
 .fb-open { font-size: 13px; font-weight: 700; justify-self: start; }

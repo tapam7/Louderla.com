@@ -6,7 +6,6 @@
   const CONFIG = Object.assign({ responsesEndpoint: "", refreshSeconds: 60 }, window.DASHBOARD_CONFIG || {});
   const LOCAL_KEY = "louder-dash-responses-v1";
   const NAME_KEY = "louder-dash-name";
-  const TYPES = [["design", "Design"], ["content", "Content"], ["both", "Design + content"]];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -22,6 +21,8 @@
   function tid(n) { return "LA-" + n; }
   function getName() { return localStorage.getItem(NAME_KEY) || ""; }
   function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+  // Screenshots saved to Google Drive show inline through Drive's thumbnail link.
+  function driveThumb(u) { const m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u || ""); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200" : ""; }
 
   function norm(r) {
     const o = Object.assign({}, r);
@@ -63,6 +64,17 @@
         saveLocal();
       }
     } catch (e) { console.warn("Could not load responses", e); }
+  }
+
+  // Comments made before the responses link was set up (or while offline) are sent once it works.
+  async function flushLocal() {
+    if (!CONFIG.responsesEndpoint) return;
+    for (const r of st.local.filter(x => String(x.taskId).startsWith("LA-"))) {
+      const body = Object.assign({}, r, { meta: JSON.stringify(r.meta || {}) });
+      delete body.shot;
+      if (r.shot) body.file = { name: r.fileName || "screenshot.jpg", type: "image/jpeg", data: r.shot.split(",")[1] };
+      try { await fetch(CONFIG.responsesEndpoint, { method: "POST", body: JSON.stringify(body) }); } catch (e) { return; }
+    }
   }
 
   async function submit(payload, shot) {
@@ -244,9 +256,9 @@
   function closePanel() { $("#panel").classList.remove("open"); $("#lb").setAttribute("aria-pressed", "false"); }
 
   function cmHtml(i) {
-    const type = TYPES.find(t => t[0] === i.meta.type);
     const when = new Date(i.timestamp).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     const shot = i.shot ? `<img class="shot" src="${i.shot}" alt="Screenshot" data-zoom>`
+      : driveThumb(i.fileUrl) ? `<a href="${esc(i.fileUrl)}" target="_blank" rel="noopener"><img class="shot" src="${esc(driveThumb(i.fileUrl))}" alt="Screenshot"></a>`
       : safeUrl(i.fileUrl) ? `<a class="shotlink" href="${esc(i.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>`
       : i.fileName ? `<span class="shotlink">🖼 ${esc(i.fileName)}</span>` : "";
     return `
@@ -256,7 +268,6 @@
           <b>${esc(i.name || "Client")}</b><span>${esc(when)}</span>
           ${i.action === "approve" ? `<span class="tag appr">Approved</span>` : ""}
           ${i.action === "changes" ? `<span class="tag chg">Changes requested</span>` : ""}
-          ${type ? `<span class="tag ${type[0]}">${esc(type[1])}</span>` : ""}
           ${i.pin ? `<span class="tag">${i.meta.device === "m" ? "Mobile" : "Desktop"}</span>` : ""}
         </div>
         ${i.meta.where ? `<div class="where">📍 Near “${esc(i.meta.where)}”</div>` : ""}
@@ -298,21 +309,19 @@
   function openForm({ action, meta }) {
     const p = page(st.cur);
     const isChg = action === "changes";
-    let type = "design", shot = null;
+    let shot = null;
     openModal(`
       <h3 id="mt">${isChg ? "Request changes" : "Add a comment"}</h3>
       <p class="sm">${esc(p.id + " · " + p.name)} · ${st.dev === "m" ? "Mobile" : "Desktop"} view</p>
       <div class="pinfo">${meta && typeof meta.x === "number" ? `📍 Pinned to this spot${meta.where ? `, near “${esc(meta.where)}”` : ""}` : "💬 For the whole page"}</div>
       <form id="cf">
         ${getName() ? "" : `<label class="fl"><span>Your name</span><input type="text" name="name" required placeholder="So we know who's commenting"></label>`}
-        <div class="fl"><span>What is it about?</span><div class="chips">${TYPES.map(t => `<button type="button" class="chip" data-type="${t[0]}" aria-pressed="${t[0] === type}">${t[1]}</button>`).join("")}</div></div>
         <label class="fl"><span>${isChg ? "What should change?" : "Your comment"}</span><textarea name="msg" required placeholder="${isChg ? "Describe the changes you'd like on this page." : "e.g. Can this heading be shorter? / Swap this photo / Price should be $70"}"></textarea></label>
         <div class="fl"><span>Screenshot <small style="font-weight:400;color:#5c5c5c">(optional)</small></span>
           <div class="drop" id="drop" tabindex="0">📎 Paste a screenshot (Ctrl/⌘+V), drop an image here, or <u>browse</u><input type="file" accept="image/*" hidden></div>
         </div>
         <div class="mfoot"><button type="button" class="pbtn light" data-x>Cancel</button><button type="submit" class="pbtn ${isChg ? "hot" : ""}">${isChg ? "Send request" : "Post comment"}</button></div>
       </form>`, box => {
-      $$(".chip", box).forEach(b => b.addEventListener("click", () => { type = b.dataset.type; $$(".chip", box).forEach(x => x.setAttribute("aria-pressed", String(x === b))); }));
       const drop = $("#drop", box), input = $("input[type=file]", drop);
       const take = async file => {
         if (!file || !/^image\//.test(file.type)) { toast("Please use an image file."); return; }
@@ -332,7 +341,7 @@
         const fm = e.target;
         if (fm.elements.name && fm.elements.name.value.trim()) localStorage.setItem(NAME_KEY, fm.elements.name.value.trim());
         const btn = $("button[type=submit]", fm); btn.disabled = true; btn.textContent = "Sending…";
-        const rec = await submit({ taskId: tid(st.cur), action, message: fm.elements.msg.value.trim(), meta: Object.assign({}, meta || {}, { type, page: p.name }) }, shot);
+        const rec = await submit({ taskId: tid(st.cur), action, message: fm.elements.msg.value.trim(), meta: Object.assign({}, meta || {}, { page: p.name }) }, shot);
         closeModal();
         refresh();
         openPanel(); focusComment(rec.id);
@@ -426,6 +435,7 @@
     fit();
     show(page(n) ? n : st.pages[0].id, h[1] || null);
     await fetchRemote(); refresh();
+    if (st.local.some(x => String(x.taskId).startsWith("LA-"))) { await flushLocal(); await fetchRemote(); refresh(); }
     if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) setInterval(async () => { if (document.visibilityState === "visible" && $("#modal").hidden) { await fetchRemote(); refresh(); } }, CONFIG.refreshSeconds * 1000);
   })();
 })();

@@ -55,9 +55,6 @@ iframe{border:0;background:#F7F7F7;transform-origin:top left;display:block}
 .pin-n{width:22px;height:22px;border-radius:50% 50% 50% 0;background:#ff4d2e;color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:11px;flex:none}
 .cm.res .pin-n{background:#8a8a86}
 .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border:1px solid #E0E0E0}
-.tag.design{border-color:#9B4DFF;color:#7a2ee0}
-.tag.content{border-color:#3B5BFF;color:#2a45d6}
-.tag.both{border-color:#0F0E0C}
 .tag.appr{border-color:#1f7a3a;color:#1f7a3a}
 .tag.chg{border-color:#ff4d2e;color:#c2311a}
 .cm p{margin:0 0 8px;color:#0F0E0C;white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.45}
@@ -79,9 +76,6 @@ iframe{border:0;background:#F7F7F7;transform-origin:top left;display:block}
 .fl input[type=text],.fl textarea{width:100%;font:14px/1.4 Arial,Helvetica,sans-serif;border:1px solid #bdbdb9;background:#fff;padding:9px 10px;border-radius:0}
 .fl textarea{min-height:110px;resize:vertical}
 .fl input:focus,.fl textarea:focus{outline:2px solid #0F0E0C;outline-offset:-1px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font:700 12px Arial;height:32px;padding:0 12px;border:1px solid #bdbdb9;background:#fff;cursor:pointer}
-.chip[aria-pressed=true]{background:#0F0E0C;color:#fff;border-color:#0F0E0C}
 .pinfo{background:#fff;border:1px solid #E0E0E0;padding:8px 10px;font-size:13px;margin:0 0 12px;display:flex;gap:8px;align-items:center}
 .drop{border:2px dashed #bdbdb9;background:#fff;padding:14px;text-align:center;color:#5c5c5c;cursor:pointer;font-size:13px;line-height:1.45}
 .drop.over,.drop:hover{border-color:#ff4d2e;background:#fff4f1}

@@ -11,6 +11,7 @@
  *   4. Copy the Web app URL into config.js → responsesEndpoint.
  */
 
+const SHEET_ID = '';              // the Google Sheet's id; leave empty when this script is opened from the Sheet itself
 const SHEET_NAME = 'Responses';
 const UPLOAD_FOLDER_NAME = 'Louder Dashboard Uploads';
 const NOTIFY_EMAIL = '';          // e.g. 'you@example.com': leave empty for no emails
@@ -20,8 +21,12 @@ const HEADERS = ['id', 'timestamp', 'taskId', 'action', 'name', 'message', 'link
 const ALLOWED_ACTIONS = ['approve', 'changes', 'input', 'message', 'resolve', 'reopen'];
 
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() <= 1) {
+    sh = ss.getSheets()[0];   // a fresh Sheet: use its only tab
+    sh.setName(SHEET_NAME);
+  }
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(HEADERS);
@@ -75,6 +80,10 @@ function doPost(e) {
       if (bytes.length <= MAX_FILE_BYTES) {
         const blob = Utilities.newBlob(bytes, d.file.type || 'application/octet-stream', clip_(d.file.name || 'upload', 200));
         const file = getFolder_().createFile(blob);
+        // Design-review screenshots: anyone with the link can view, so they show inline on the dashboard.
+        if (/^LA-/.test(String(d.taskId)) && /^image\//.test(blob.getContentType())) {
+          file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        }
         fileUrl = file.getUrl();
         fileName = file.getName();
       }
@@ -90,7 +99,7 @@ function doPost(e) {
       link: /^https?:\/\//i.test(d.link || '') ? clip_(d.link, 1000) : '',
       fileName: fileName,
       fileUrl: fileUrl,
-      // Design-review details: pin position, device, comment type, page name, resolved comment id.
+      // Design-review details: pin position, device, page name, resolved comment id.
       meta: clip_(typeof d.meta === 'string' ? d.meta : JSON.stringify(d.meta || {}), 2000)
     };
     // Prefix cells that a spreadsheet would treat as formulas.
