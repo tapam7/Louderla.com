@@ -563,3 +563,35 @@ label.field > span { display: block; font-size: 13px; font-weight: 600; margin-b
 .fb-rp p { font-size: 13px; }
 .fb-acts { display: flex; gap: 12px; align-items: center; }
 .fb-reply { margin-top: 2px; }
+
+/* Who is writing */
+.who-pick { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.who-pick select { font: 600 14px/1 inherit; font-family: inherit; height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.who-big { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.who-big .btn { flex: 1; justify-content: center; min-width: 120px; }
+.who-other { display: flex; gap: 8px; }
+.who-other input { flex: 1; }
+.who-field { margin-bottom: 14px; }
+.who-field > span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.who-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.who-chips label { cursor: pointer; }
+.who-chips input { position: absolute; opacity: 0; pointer-events: none; }
+.who-chips span { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; }
+.who-chips input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+.who-chips input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fb-tag.ok { border-color: #1f7a3a; color: #1f7a3a; }
+.fb-q { color: var(--ink-2, #44423d); font-size: 13px !important; }
+@media (max-width: 640px) { .who-pick > span { display: none; } }
+
+/* Edit / delete your own comments */
+.fb-ops { margin-left: 8px; display: inline-flex; gap: 2px; }
+.fb-ops button { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-3); text-decoration: underline; cursor: pointer; padding: 0 3px; }
+.fb-ops button:hover { color: var(--ink); }
+.fb-own .fb-ops { margin-left: 0; }
+.fb-edited { font-size: 11px; color: var(--ink-3); }
+.who-pick select { flex: none; }
+@media (max-width: 640px) {
+  .brand-tag { display: none; }
+  .topbar-actions { gap: 6px; }
+  .who-pick select { width: 96px; padding: 0 8px; }
+}

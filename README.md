@@ -76,8 +76,8 @@ Edit `data/project.json` on GitHub (pencil icon) or ask Claude to do it, then co
 ## Design reviews (la-review/)
 
 `la-review/` shows the 15 new Los Angeles page designs one by one, on desktop and mobile, exactly as in the design file.
-The client can pin a comment on any spot, attach a screenshot, reply to comments (on the review page or in the dashboard), request changes, and approve each page.
-Comments and approvals are saved as responses (taskId `LA-01` … `LA-15`) and show up on the dashboard in the
+The client can pin a comment on any spot, attach a screenshot, reply to comments (on the review page or in the dashboard), edit or delete their own comments, answer the Review notes questions, request changes, and approve each page.
+Everyone picks who they are (Lorie or Tapam) in the top bar. Comments and approvals are saved as responses (taskId `LA-01` … `LA-15`, Review notes answers as `NOTES-LA`; edits and deletions are messages with `meta.op`) and show up on the dashboard in the
 "15 new Los Angeles pages" card and in "Needs you" (task CRO-9 completes itself when all 15 pages are approved).
 
 - To rebuild the pages from a new version of the design file: `python3 tools/import_la_design.py path/to/design.html`

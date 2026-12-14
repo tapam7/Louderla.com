@@ -529,7 +529,7 @@
       "updated": "2026-12-14",
       "what": "Full designs with the final SEO and AI-search optimized content for all 15 new Los Angeles pages, shown exactly as they will look on your site, on desktop and mobile.",
       "why": "Your OK on each page lets us publish them and start winning local searches in LA.",
-      "ask": "Open each page, click 💬 Comment to pin a note on any spot (a screenshot helps), and approve each page when it looks right. Please also answer the 7 quick questions under Review notes.",
+      "ask": "Open each page, click 💬 Comment to pin a note on any spot (a screenshot helps), and approve each page when it looks right. Please also answer the 7 quick questions under Review notes (you can reply right there).",
       "link": {
         "label": "Open the 15 page designs",
         "url": "la-review/"
@@ -537,7 +537,9 @@
       "review": {
         "url": "la-review/",
         "prefix": "LA-",
-        "total": 15
+        "total": 15,
+        "notesTask": "NOTES-LA",
+        "source": "la-review/pages.json"
       }
     }
   ],
@@ -1355,7 +1357,9 @@
           "prefix": "LA-",
           "total": 15,
           "label": "Review the 15 page designs",
-          "how": "Each page opens exactly as it will look on your site. Click 💬 Comment to pin a note on any spot (a screenshot helps), then approve the page when it looks right."
+          "how": "Each page opens exactly as it will look on your site. Click 💬 Comment to pin a note on any spot (a screenshot helps), then approve the page when it looks right.",
+          "notesTask": "NOTES-LA",
+          "source": "la-review/pages.json"
         }
       }
     ]

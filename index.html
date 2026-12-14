@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261214b" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261214d" />
 </head>
 <body>
   <header class="topbar">
@@ -20,6 +20,7 @@
       </a>
       <div class="topbar-actions">
         <span class="updated" id="last-updated"></span>
+        <label class="who-pick" title="Who is commenting and replying"><span>You are</span><select id="who" aria-label="Who is commenting"></select></label>
         <button class="btn btn-ghost" id="help-btn" type="button">How this works</button>
         <button class="btn btn-primary" id="message-btn" type="button">💬 Message us</button>
       </div>
@@ -59,7 +60,7 @@
   <div class="toast" id="toast" role="status" hidden></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script src="config.js?v=20261214b"></script>
-  <script src="assets/app.js?v=20261214b"></script>
+  <script src="config.js?v=20261214d"></script>
+  <script src="assets/app.js?v=20261214d"></script>
 </body>
 </html>

@@ -84,6 +84,8 @@ iframe{border:0;background:#F7F7F7;transform-origin:top left;display:block}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0F0E0C;color:#fff;padding:12px 18px;font-weight:700;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 
 @media (max-width:1560px){.info{display:none}}
+@media (max-width:1480px){.bar>b{display:none}}
+.pstatus.ok,.pstatus.wait{display:none}
 @media (max-width:900px){.bar b{display:none}}
 @media (max-width:760px){select{min-width:0;flex:1}.pager{flex:1}.pager select{width:100%}.seg button{width:70px}}
 
@@ -102,3 +104,31 @@ iframe{border:0;background:#F7F7F7;transform-origin:top left;display:block}
 .rpf-row{display:flex;gap:6px;align-items:flex-start}
 .rpf-row textarea{flex:1}
 .rpf .go{font:700 12px Arial;height:38px;padding:0 14px;border:1px solid #0F0E0C;background:#0F0E0C;color:#fff;cursor:pointer}
+
+/* Who is writing */
+.who{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#a8a8a4;white-space:nowrap}
+.who select{min-width:0;width:auto;font-weight:700}
+.as{margin:0 0 12px;font-size:13px;color:#5c5c5c}.as a{color:#0F0E0C;font-weight:700}
+.whobig{display:flex;gap:8px;margin:0 0 12px}.whobig .pbtn{flex:1;height:46px;font-size:15px}
+.whoother{display:flex;gap:6px;margin:0 0 6px}.whoother input{flex:1;font:14px Arial;border:1px solid #bdbdb9;padding:8px 10px;border-radius:0}
+.whoother .pbtn{height:38px}
+.btn .n.ok{background:#1f7a3a}
+/* Review notes threads */
+.nthread{margin-top:8px}
+.nthread .tag{display:inline-block;margin-bottom:6px}
+.nthread .replies{margin:0 0 6px}
+.nthread .rpf{border-top:0;padding-top:0;margin-top:6px}
+
+/* Edit / delete */
+.ops{margin-left:auto;display:inline-flex;gap:4px}
+.ops button{font:700 11px Arial;border:0;background:none;color:#5c5c5c;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.ops button:hover{color:#0F0E0C}
+.edited{font-size:11px;color:#8a8a86}
+.msg:empty{display:none}
+.edf{display:grid;gap:6px;margin:0 0 8px}
+.edf textarea{width:100%;min-height:70px;font:14px/1.4 Arial,Helvetica,sans-serif;border:1px solid #0F0E0C;padding:8px 10px;border-radius:0;resize:vertical}
+.edf-acts{display:flex;justify-content:flex-end;gap:6px}
+.edf-acts button{font:700 12px Arial;height:30px;padding:0 12px;border:1px solid #bdbdb9;background:#fff;cursor:pointer}
+.edf-acts .go{background:#0F0E0C;border-color:#0F0E0C;color:#fff}
+@media (max-width:1360px){.bar{gap:8px}#pg{min-width:190px}.seg button{width:70px}}
+@media (max-width:760px){.who{font-size:0}.who select{font-size:13px}}

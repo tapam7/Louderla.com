@@ -18,6 +18,7 @@
   const BOARD_ORDER = ["todo", "doing", "input", "review", "done"];
 
   const state = {
+    notes: {},
     project: null,
     remote: [],
     local: loadLocal(),
@@ -101,8 +102,14 @@
     if (r.meta && typeof r.meta === "object") return r.meta;
     try { return JSON.parse(r.meta || "{}") || {}; } catch (e) { return {}; }
   }
+  function applyOps(rs) {
+    const isOp = r => r.action === "message" && !!parseMeta(r).op;
+    const ed = {}, del = new Set();
+    rs.filter(isOp).forEach(r => { const m = parseMeta(r); if (m.op === "edit") ed[m.ref] = r.message; if (m.op === "delete") del.add(m.ref); });
+    return rs.filter(r => !isOp(r) && !del.has(r.id)).map(r => r.id in ed ? Object.assign({}, r, { message: ed[r.id], edited: true }) : r);
+  }
   function designReview(prefix) {
-    const rs = allResponses().filter(r => String(r.taskId || "").startsWith(prefix));
+    const rs = applyOps(allResponses().filter(r => String(r.taskId || "").startsWith(prefix)));
     const done = {}, pages = {};
     rs.forEach(r => { if (r.action === "resolve" || r.action === "reopen") done[parseMeta(r).ref] = r.action === "resolve"; });
     const isReply = r => r.action === "message" && !!parseMeta(r).ref;
@@ -126,6 +133,48 @@
     };
   }
   function driveThumb(u) { const m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u || ""); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200" : ""; }
+  function noteReplies(rv, n) {
+    return applyOps(allResponses().filter(r => r.taskId === rv.notesTask)).filter(r => r.action === "message" && parseMeta(r).ref === "note-" + n);
+  }
+  function notesStats(rv) {
+    const qs = rv.notesTask && state.notes[rv.notesTask];
+    if (!qs) return null;
+    const answered = qs.filter(q => noteReplies(rv, q.n).some(r => !isTeam(r.name))).length;
+    return { total: qs.length, answered };
+  }
+  async function loadNotes() {
+    const rvs = (state.project.redesign.pages || []).map(p => p.review).filter(rv => rv && rv.notesTask && rv.source);
+    for (const rv of rvs) {
+      try {
+        const info = await (await fetch(rv.source, { cache: "no-store" })).json();
+        const docu = new DOMParser().parseFromString(info.notesHtml || "", "text/html");
+        state.notes[rv.notesTask] = $$("ol.nl > li", docu).map((li, i) => {
+          const b = $("b", li), title = b ? b.textContent.trim() : "";
+          return { n: i + 1, title, text: li.textContent.replace(title, "").trim() };
+        });
+      } catch (e) { console.warn("Could not load review notes", e); }
+    }
+    render();
+  }
+  function notesHtml(pg) {
+    const rv = pg.review, qs = state.notes[rv.notesTask], ns = notesStats(rv);
+    if (!qs || !ns) return "";
+    return `<div class="thread"><h4>Questions for you (${ns.answered} of ${ns.total} answered)</h4>
+      <div class="fb-list">${qs.map(q => {
+        const rs = noteReplies(rv, q.n), answered = rs.some(r => !isTeam(r.name));
+        return `
+        <div class="fb">
+          <div class="fb-top"><b>${q.n}. ${esc(q.title)}</b>${answered ? `<span class="fb-tag ok">Answered</span>` : ""}</div>
+          <p class="fb-q">${esc(q.text)}</p>
+          ${rs.length ? `<div class="fb-replies">${rs.map(r => `
+            <div class="fb-rp ${isTeam(r.name) ? "team" : ""}"><small><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? " · Louder team" : ""} · ${esc(fmtDate(r.timestamp, { month: "short", day: "numeric" }))}${opsLinks(r)}</small>${fbMsg(r)}</div>`).join("")}</div>` : ""}
+          <form class="composer fb-reply" data-reply-ref="note-${q.n}" data-reply-task="${esc(rv.notesTask)}" data-reply-note="${esc(q.title)}">
+            <textarea name="msg" placeholder="${answered ? "Reply…" : "Your answer…"}" required style="min-height:40px"></textarea>
+            <button class="btn btn-primary btn-sm" type="submit">${answered ? "Reply" : "Answer"}</button>
+          </form>
+        </div>`;
+      }).join("")}</div></div>`;
+  }
   function reviewUrl(rv, n, id) { return rv.url + (n ? "#" + n + (id ? "~" + id : "") : ""); }
 
   function effective(task) {
@@ -167,7 +216,7 @@
   // Design-review comments (LA-…) are sent by the review page itself, with their screenshots.
   async function flushLocal() {
     if (!CONFIG.responsesEndpoint) return false;
-    const pending = state.local.filter(r => !String(r.taskId).startsWith("LA-"));
+    const pending = state.local.filter(r => !/^LA-|^NOTES-LA$/.test(String(r.taskId)));
     for (const r of pending) {
       try { await fetch(CONFIG.responsesEndpoint, { method: "POST", body: JSON.stringify(r) }); } catch (e) { break; }
     }
@@ -312,7 +361,7 @@
     const dr = designReview(rv.prefix);
     const pct = Math.round(dr.approved / rv.total * 100);
     return `<div class="rv-prog"><span class="progress" style="--c:var(--ok)"><i style="width:${pct}%"></i></span>
-      <small>${dr.approved} of ${rv.total} pages approved${dr.open ? ` · ${dr.open} open comment${dr.open > 1 ? "s" : ""}` : ""}</small></div>`;
+      <small>${dr.approved} of ${rv.total} pages approved${dr.open ? ` · ${dr.open} open comment${dr.open > 1 ? "s" : ""}` : ""}${(ns => ns ? ` · ${ns.answered} of ${ns.total} questions answered` : "")(notesStats(rv))}</small></div>`;
   }
 
   /* ---------------- Now in focus ---------------- */
@@ -498,6 +547,7 @@
             </div>`).join("")}</div>
           ${pg.subpagesNote ? `<p class="hint">${esc(pg.subpagesNote)}</p>` : ""}
         </div>` : ""}
+        ${dr ? notesHtml(pg) : ""}
         ${dr ? feedbackHtml(pg, dr) : ""}
         ${linked.length ? `<div class="thread"><h4>Related tasks</h4>
           <div class="list">${linked.map(t => { const s = section(t.section); return `
@@ -507,6 +557,12 @@
       </div>`;
   }
 
+  // Your own comments and replies can be edited or deleted.
+  function opsLinks(r) {
+    if (!getName() || r.name !== getName()) return "";
+    return `<span class="fb-ops"><button type="button" data-fb-edit="${esc(r.id)}" data-fb-task="${esc(r.taskId)}" data-fb-text="${esc(r.message)}">Edit</button><button type="button" data-fb-del="${esc(r.id)}" data-fb-task="${esc(r.taskId)}">Delete</button></span>`;
+  }
+  function fbMsg(r) { return `<p>${esc(r.message)}${r.edited ? ` <span class="fb-edited">(edited)</span>` : ""}</p>`; }
   function isTeam(name) {
     const a = String(((state.project.agency || {}).name || "").split(" ")[0]).toLowerCase();
     return !!a && String(name || "").toLowerCase().startsWith(a);
@@ -525,12 +581,12 @@
             ${c.pin ? `<span class="fb-tag">${c.meta.device === "m" ? "Mobile" : "Desktop"}</span>` : ""}
           </div>
           <small>${esc(c.name || "Client")} · ${esc(fmtDate(c.timestamp, { month: "short", day: "numeric" }))}${c.meta.where ? ` · near “${esc(c.meta.where)}”` : ""}</small>
-          ${c.message ? `<p>${esc(c.message)}</p>` : ""}
+          ${c.message ? fbMsg(c) : ""}${opsLinks(c) ? `<div class="fb-own">${opsLinks(c)}</div>` : ""}
           ${c.shot ? `<img class="fb-shot" src="${esc(c.shot)}" alt="Screenshot">`
             : driveThumb(c.fileUrl) ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener"><img class="fb-shot" src="${esc(driveThumb(c.fileUrl))}" alt="Screenshot"></a>`
             : safeUrl(c.fileUrl) !== "#" ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>` : ""}
           ${c.replies.length ? `<div class="fb-replies">${c.replies.map(r => `
-            <div class="fb-rp ${isTeam(r.name) ? "team" : ""}"><small><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? " · Louder team" : ""} · ${esc(fmtDate(r.timestamp, { month: "short", day: "numeric" }))}</small><p>${esc(r.message)}</p></div>`).join("")}</div>` : ""}
+            <div class="fb-rp ${isTeam(r.name) ? "team" : ""}"><small><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? " · Louder team" : ""} · ${esc(fmtDate(r.timestamp, { month: "short", day: "numeric" }))}${opsLinks(r)}</small>${fbMsg(r)}</div>`).join("")}</div>` : ""}
           <div class="fb-acts">
             <a class="fb-open" href="${esc(safeUrl(reviewUrl(pg.review, c.n, c.id)))}">Show on the page →</a>
           </div>
@@ -927,13 +983,46 @@
   }
   function closeModal() { $("#modal").hidden = true; }
 
+  /* Who is writing: the client contact or the agency (picked in the top bar or in each form). */
+  function people() {
+    const p = state.project || {};
+    return [(p.client || {}).contactFirstName, String((p.agency || {}).name || "").split(" ")[0]].filter(Boolean);
+  }
+  function setName(n) { localStorage.setItem(NAME_KEY, n); renderWho(); }
+  function renderWho() {
+    const s = $("#who"); if (!s) return;
+    const n = getName(), ps = people();
+    s.innerHTML = (n ? "" : `<option value="">Choose…</option>`)
+      + ps.map(p => `<option value="${esc(p)}" ${p === n ? "selected" : ""}>${esc(p)}</option>`).join("")
+      + (n && !ps.includes(n) ? `<option value="${esc(n)}" selected>${esc(n)}</option>` : "")
+      + `<option value="__other">Someone else…</option>`;
+  }
+  function pickName() {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if (done) return; done = true; if (v) setName(v); closeModal(); resolve(v || ""); };
+      openModal(`
+        <div class="modal-head"><div><h3 id="modal-title">Who's writing?</h3><p>So everyone knows who said what.</p></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <div class="who-big">${people().map(p => `<button type="button" class="btn btn-primary" data-who="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+          <form id="who-other" class="who-other"><input type="text" name="n" placeholder="Someone else? Type a name" /><button class="btn btn-ghost" type="submit">OK</button></form>
+        </div>`, m => {
+        $$("[data-who]", m).forEach(b => b.addEventListener("click", () => finish(b.dataset.who)));
+        $("#who-other", m).addEventListener("submit", e => { e.preventDefault(); const v = e.target.elements.n.value.trim(); if (v) finish(v); });
+        $$("[data-modal-close]", m).forEach(b => b.addEventListener("click", () => finish("")));
+      });
+    });
+  }
+  async function ensureName() { return getName() || await pickName(); }
   function nameField() {
-    if (getName()) return "";
-    return `<label class="field"><span>Your name</span><input type="text" name="name" required placeholder="So we know who's replying" /></label>`;
+    const n = getName(), ps = people();
+    const opts = n && !ps.includes(n) ? [...ps, n] : ps;
+    return `<div class="field who-field"><span>Who's this from?</span><div class="who-chips">${opts.map(p => `
+      <label><input type="radio" name="name" value="${esc(p)}" required ${p === n ? "checked" : ""}><span>${esc(p)}</span></label>`).join("")}</div></div>`;
   }
   function rememberName(form) {
     const n = form.elements.name?.value?.trim();
-    if (n) localStorage.setItem(NAME_KEY, n);
+    if (n) setName(n);
   }
 
   function modalApprove(id) {
@@ -1156,18 +1245,42 @@
     if (el.hasAttribute("data-message")) return modalMessage();
   });
 
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-fb-edit],[data-fb-del]"); if (!b) return;
+    e.preventDefault();
+    if (b.dataset.fbDel) {
+      if (!confirm("Delete this? It will be removed for everyone.")) return;
+      b.disabled = true;
+      await submit({ taskId: b.dataset.fbTask, action: "message", message: "", meta: { ref: b.dataset.fbDel, op: "delete" } });
+      toast("Deleted"); render(); return;
+    }
+    const ref = b.dataset.fbEdit, task = b.dataset.fbTask;
+    openModal(`
+      <div class="modal-head"><div><h3 id="modal-title">Edit</h3></div><button class="close" data-modal-close aria-label="Close">×</button></div>
+      <form id="m-form">
+        <div class="modal-body"><label class="field"><span>Your text</span><textarea name="msg" required></textarea></label></div>
+        <div class="modal-foot"><button type="button" class="btn btn-ghost" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+      </form>`, m => {
+      $("textarea", m).value = b.dataset.fbText || "";
+      $("#m-form", m).addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const msg = ev.target.elements.msg.value.trim(); if (!msg) return;
+        closeModal();
+        await submit({ taskId: task, action: "message", message: msg, meta: { ref, op: "edit" } });
+        toast("Saved ✓"); render();
+      });
+    });
+  });
+
   document.addEventListener("submit", async e => {
     const rf = e.target.closest("form[data-reply-ref]");
     if (rf) {
       e.preventDefault();
       const text = rf.elements.msg.value.trim();
       if (!text) return;
-      if (!getName()) {
-        const n = prompt("Your name (so we know who's replying):");
-        if (n && n.trim()) localStorage.setItem(NAME_KEY, n.trim());
-      }
+      if (!(await ensureName())) return;
       $("button[type=submit]", rf).disabled = true;
-      await submit({ taskId: rf.dataset.replyTask, action: "message", message: text, meta: { ref: rf.dataset.replyRef, reply: true } });
+      await submit({ taskId: rf.dataset.replyTask, action: "message", message: text, meta: Object.assign({ ref: rf.dataset.replyRef, reply: true }, rf.dataset.replyNote ? { note: rf.dataset.replyNote } : {}) });
       toast("Reply sent ↩");
       render();
       return;
@@ -1177,10 +1290,7 @@
     e.preventDefault();
     const text = form.elements.msg.value.trim();
     if (!text) return;
-    if (!getName()) {
-      const n = prompt("Your name (so we know who's commenting):");
-      if (n && n.trim()) localStorage.setItem(NAME_KEY, n.trim());
-    }
+    if (!(await ensureName())) return;
     await submit({ taskId: form.dataset.comment, action: "message", message: text });
     toast("Comment sent 💬");
     render();
@@ -1194,6 +1304,11 @@
     else if (state.openTask || state.openPage) closeDrawer();
   });
   $("#message-btn").addEventListener("click", modalMessage);
+  $("#who").addEventListener("change", async e => {
+    const v = e.target.value;
+    if (v === "__other") { localStorage.removeItem(NAME_KEY); await pickName(); renderWho(); render(); }
+    else if (v) { setName(v); render(); }
+  });
   $("#help-btn").addEventListener("click", modalHelp);
   $("#brand").addEventListener("click", e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); setTab("overview", false); });
   window.addEventListener("hashchange", () => {
@@ -1217,7 +1332,9 @@
     const h = location.hash.slice(1);
     if (h && validTab(h)) state.tab = h;
     renderChrome();
+    renderWho();
     render();
+    loadNotes();
     await fetchRemote();
     if (await flushLocal()) await fetchRemote();
     render();

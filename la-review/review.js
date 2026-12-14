@@ -20,6 +20,8 @@
   function uid() { return "r-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function tid(n) { return "LA-" + n; }
   function getName() { return localStorage.getItem(NAME_KEY) || ""; }
+  const NOTES_TASK = "NOTES-LA";
+  const isReviewId = id => /^LA-|^NOTES-LA$/.test(String(id));
   function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
   // Screenshots saved to Google Drive show inline through Drive's thumbnail link.
   function driveThumb(u) { const m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u || ""); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200" : ""; }
@@ -35,9 +37,18 @@
     for (const r of [...st.remote, ...st.local]) { if (!r || seen.has(r.id)) continue; seen.add(r.id); out.push(norm(r)); }
     return out.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
   }
-  function forPage(n) { return all().filter(r => r.taskId === tid(n)); }
+  // Edits and deletions are saved as messages with meta.op ("edit" | "delete") pointing at a record (meta.ref).
+  function isOp(r) { return r.action === "message" && !!r.meta.op; }
+  function live(taskId) {
+    const rs = all().filter(r => r.taskId === taskId), ed = {}, del = new Set();
+    rs.filter(isOp).forEach(r => { if (r.meta.op === "edit") ed[r.meta.ref] = r.message; if (r.meta.op === "delete") del.add(r.meta.ref); });
+    return rs.filter(r => !isOp(r) && !del.has(r.id))
+      .map(r => r.id in ed ? Object.assign(r, { message: ed[r.id], edited: true }) : r);
+  }
+  function forPage(n) { return live(tid(n)); }
   // A reply is a message that points at another comment (meta.ref).
-  function isReply(r) { return r.action === "message" && !!r.meta.ref; }
+  function isReply(r) { return r.action === "message" && !!r.meta.ref && !r.meta.op; }
+  function mine(r) { return !!getName() && r.name === getName(); }
   function isTeam(name) { const a = String(st.team || "").toLowerCase(); return !!a && String(name || "").toLowerCase().startsWith(a); }
   function itemsFor(n) {
     const rs = forPage(n), done = {};
@@ -73,7 +84,7 @@
   // Comments made before the responses link was set up (or while offline) are sent once it works.
   async function flushLocal() {
     if (!CONFIG.responsesEndpoint) return;
-    for (const r of st.local.filter(x => String(x.taskId).startsWith("LA-"))) {
+    for (const r of st.local.filter(x => isReviewId(x.taskId))) {
       const body = Object.assign({}, r, { meta: JSON.stringify(r.meta || {}) });
       delete body.shot;
       if (r.shot) body.file = { name: r.fileName || "screenshot.jpg", type: "image/jpeg", data: r.shot.split(",")[1] };
@@ -260,6 +271,17 @@
   function closePanel() { $("#panel").classList.remove("open"); $("#lb").setAttribute("aria-pressed", "false"); }
 
   function fmtWhen(t) { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+  function msgHtml(r) {
+    return `<p class="msg" data-text="${esc(r.message)}">${esc(r.message)}${r.edited ? ` <span class="edited">(edited)</span>` : ""}</p>`;
+  }
+  function replyHtml(r) {
+    return `
+          <div class="rp ${isTeam(r.name) ? "team" : ""}">
+            <div class="rp-top"><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? `<span class="tag team">Louder team</span>` : ""}<span>${esc(fmtWhen(r.timestamp))}</span>
+              ${mine(r) ? `<span class="ops"><button type="button" data-edit="${esc(r.id)}" data-task="${esc(r.taskId)}">Edit</button><button type="button" data-del="${esc(r.id)}" data-task="${esc(r.taskId)}">Delete</button></span>` : ""}</div>
+            ${msgHtml(r)}
+          </div>`;
+  }
   function cmHtml(i) {
     const when = fmtWhen(i.timestamp);
     const shot = i.shot ? `<img class="shot" src="${i.shot}" alt="Screenshot" data-zoom>`
@@ -276,21 +298,18 @@
           ${i.pin ? `<span class="tag">${i.meta.device === "m" ? "Mobile" : "Desktop"}</span>` : ""}
         </div>
         ${i.meta.where ? `<div class="where">📍 Near “${esc(i.meta.where)}”</div>` : ""}
-        ${i.message ? `<p>${esc(i.message)}</p>` : ""}
+        ${i.message || mine(i) ? msgHtml(i) : ""}
         ${shot}
         <div class="cm-acts">
           ${i.pin ? `<button type="button" data-show="${esc(i.id)}">Show on page</button>` : ""}
           ${i.action !== "approve" ? (i.resolved
             ? `<button type="button" data-reopen="${esc(i.id)}">↺ Reopen</button>`
             : `<button type="button" data-resolve="${esc(i.id)}">✓ Mark done</button>`) : ""}
+          ${mine(i) ? `<button type="button" data-edit="${esc(i.id)}" data-task="${esc(i.taskId)}">✎ Edit</button>
+            <button type="button" data-del="${esc(i.id)}" data-task="${esc(i.taskId)}" ${i.action === "approve" ? "data-approval" : ""}>${i.action === "approve" ? "↺ Undo approval" : "🗑 Delete"}</button>` : ""}
         </div>
-        ${i.replies.length ? `<div class="replies">${i.replies.map(r => `
-          <div class="rp ${isTeam(r.name) ? "team" : ""}">
-            <div class="rp-top"><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? `<span class="tag team">Louder team</span>` : ""}<span>${esc(fmtWhen(r.timestamp))}</span></div>
-            <p>${esc(r.message)}</p>
-          </div>`).join("")}</div>` : ""}
+        ${i.replies.length ? `<div class="replies">${i.replies.map(replyHtml).join("")}</div>` : ""}
         <form class="rpf" data-ref="${esc(i.id)}">
-          ${getName() ? "" : `<input type="text" name="name" required placeholder="Your name">`}
           <div class="rpf-row"><textarea name="msg" rows="1" required placeholder="↩ Reply to ${esc(i.name || "this comment")}…"></textarea><button type="submit" class="go">Reply</button></div>
         </form>
       </div>`;
@@ -320,7 +339,9 @@
   }
   function closeModal() { $("#modal").hidden = true; document.onpaste = null; }
 
-  function openForm({ action, meta }) {
+  async function openForm({ action, meta }) {
+    if (!(await ensureName())) return;
+    st.lastForm = { action, meta };
     const p = page(st.cur);
     const isChg = action === "changes";
     let shot = null;
@@ -329,7 +350,7 @@
       <p class="sm">${esc(p.id + " · " + p.name)} · ${st.dev === "m" ? "Mobile" : "Desktop"} view</p>
       <div class="pinfo">${meta && typeof meta.x === "number" ? `📍 Pinned to this spot${meta.where ? `, near “${esc(meta.where)}”` : ""}` : "💬 For the whole page"}</div>
       <form id="cf">
-        ${getName() ? "" : `<label class="fl"><span>Your name</span><input type="text" name="name" required placeholder="So we know who's commenting"></label>`}
+        <p class="as">Posting as <b>${esc(getName())}</b> · <a href="#" data-switch>switch</a></p>
         <label class="fl"><span>${isChg ? "What should change?" : "Your comment"}</span><textarea name="msg" required placeholder="${isChg ? "Describe the changes you'd like on this page." : "e.g. Can this heading be shorter? / Swap this photo / Price should be $70"}"></textarea></label>
         <div class="fl"><span>Screenshot <small style="font-weight:400;color:#5c5c5c">(optional)</small></span>
           <div class="drop" id="drop" tabindex="0">📎 Paste a screenshot (Ctrl/⌘+V), drop an image here, or <u>browse</u><input type="file" accept="image/*" hidden></div>
@@ -350,10 +371,10 @@
       drop.addEventListener("drop", e => take(e.dataTransfer.files[0]));
       document.onpaste = e => { const it = [...(e.clipboardData || {}).items || []].find(x => /^image\//.test(x.type)); if (it) { e.preventDefault(); take(it.getAsFile()); } };
       $("[data-x]", box).addEventListener("click", closeModal);
+      $("[data-switch]", box).addEventListener("click", e => { e.preventDefault(); switchName(box); });
       $("#cf", box).addEventListener("submit", async e => {
         e.preventDefault();
         const fm = e.target;
-        if (fm.elements.name && fm.elements.name.value.trim()) localStorage.setItem(NAME_KEY, fm.elements.name.value.trim());
         const btn = $("button[type=submit]", fm); btn.disabled = true; btn.textContent = "Sending…";
         const rec = await submit({ taskId: tid(st.cur), action, message: fm.elements.msg.value.trim(), meta: Object.assign({}, meta || {}, { page: p.name }) }, shot);
         closeModal();
@@ -364,22 +385,23 @@
     });
   }
 
-  function openApprove() {
+  async function openApprove() {
+    if (statusOf(st.cur).k !== "ok" && !(await ensureName())) return;
     const p = page(st.cur);
     if (statusOf(st.cur).k === "ok") { openForm({ action: "changes" }); return; }
     openModal(`
       <h3 id="mt">Approve “${esc(p.name)}”?</h3>
       <p class="sm">Approving means the design and content of this page are good to go.</p>
       <form id="af">
-        ${getName() ? "" : `<label class="fl"><span>Your name</span><input type="text" name="name" required></label>`}
+        <p class="as">Approving as <b>${esc(getName())}</b> · <a href="#" data-switch>switch</a></p>
         <label class="fl"><span>Anything to add? <small style="font-weight:400;color:#5c5c5c">(optional)</small></span><textarea name="msg" placeholder="e.g. Looks great!" style="min-height:70px"></textarea></label>
         <div class="mfoot"><button type="button" class="pbtn light" data-x>Cancel</button><button type="submit" class="pbtn ok">✓ Yes, approve</button></div>
       </form>`, box => {
       $("[data-x]", box).addEventListener("click", closeModal);
+      $("[data-switch]", box).addEventListener("click", e => { e.preventDefault(); switchName(box); });
       $("#af", box).addEventListener("submit", async e => {
         e.preventDefault();
         const fm = e.target;
-        if (fm.elements.name && fm.elements.name.value.trim()) localStorage.setItem(NAME_KEY, fm.elements.name.value.trim());
         await submit({ taskId: tid(st.cur), action: "approve", message: fm.elements.msg.value.trim(), meta: { page: p.name } });
         closeModal(); refresh(); toast("Page approved ✓");
         const nextOpen = st.pages.find(x => statusOf(x.id).k !== "ok");
@@ -393,11 +415,74 @@
     refresh();
   }
 
+  /* ---------- who is writing ---------- */
+  function people() { return [st.client || "Lorie", st.team || "Tapam"]; }
+  function setName(n) { localStorage.setItem(NAME_KEY, n); renderWho(); }
+  function renderWho() {
+    const s = $("#who"), n = getName(), ps = people();
+    s.innerHTML = (n ? "" : `<option value="">Choose…</option>`)
+      + ps.map(p => `<option value="${esc(p)}" ${p === n ? "selected" : ""}>${esc(p)}</option>`).join("")
+      + (n && !ps.includes(n) ? `<option value="${esc(n)}" selected>${esc(n)}</option>` : "")
+      + `<option value="__other">Someone else…</option>`;
+  }
+  // Asks "Who's writing?" in the modal. Resolves the chosen name, or "" if closed.
+  function pickName() {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if (done) return; done = true; if (v) setName(v); closeModal(); st.pickCancel = null; resolve(v || ""); };
+      st.pickCancel = () => finish("");
+      openModal(`
+        <h3 id="mt">Who's writing?</h3>
+        <p class="sm">So everyone knows who said what. You can switch any time at the top.</p>
+        <div class="whobig">${people().map(p => `<button type="button" class="pbtn" data-who="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+        <form class="whoother"><input type="text" name="n" placeholder="Someone else? Type a name"><button type="submit" class="pbtn light">OK</button></form>
+        <div class="mfoot"><button type="button" class="pbtn light" data-x>Cancel</button></div>`, box => {
+        $$("[data-who]", box).forEach(b => b.addEventListener("click", () => finish(b.dataset.who)));
+        $(".whoother", box).addEventListener("submit", e => { e.preventDefault(); const v = e.target.elements.n.value.trim(); if (v) finish(v); });
+        $("[data-x]", box).addEventListener("click", () => finish(""));
+      });
+      setTimeout(() => { const b = $(".mbox [data-who]"); if (b) b.focus(); }, 40);
+    });
+  }
+  async function ensureName() { return getName() || await pickName(); }
+  // "switch" inside an open form: pick again, then show the form again with the new name.
+  async function switchName(box) {
+    const form = $("form", box), msg = form && form.elements.msg ? form.elements.msg.value : "";
+    const isApprove = form && form.id === "af", reopen = st.lastForm;
+    localStorage.removeItem(NAME_KEY);
+    const n = await pickName();
+    if (!n) return;
+    renderWho();
+    if (isApprove) await openApprove(); else if (reopen) await openForm(reopen);
+    const f2 = $(".mbox form"); if (f2 && f2.elements.msg) f2.elements.msg.value = msg;
+  }
+
+  /* ---------- review notes: questions for the client, with replies ---------- */
+  function noteReplies(n) { return live(NOTES_TASK).filter(r => isReply(r) && r.meta.ref === "note-" + n); }
+  function decorateNotes() {
+    $$("#codein ol.nl > li").forEach((li, i) => li.insertAdjacentHTML("beforeend", `<div class="nthread" data-note="${i + 1}"></div>`));
+  }
+  function renderNotes() {
+    let total = 0, answered = 0;
+    $$("#codein .nthread").forEach(box => {
+      total++;
+      const n = box.dataset.note, rs = noteReplies(n), ans = rs.some(r => !isTeam(r.name));
+      if (ans) answered++;
+      const ta = $("textarea", box);
+      if (ta && (ta.value.trim() || document.activeElement === ta)) return;   // don't wipe a reply being typed
+      box.innerHTML = `${ans ? `<span class="tag appr">✓ Answered</span>` : ""}
+        ${rs.length ? `<div class="replies">${rs.map(replyHtml).join("")}</div>` : ""}
+        <form class="rpf" data-note="${n}"><div class="rpf-row"><textarea name="msg" rows="1" required placeholder="${ans ? "↩ Reply…" : "↩ Your answer…"}"></textarea><button type="submit" class="go">${ans ? "Reply" : "Answer"}</button></div></form>`;
+    });
+    const left = total - answered;
+    $("#cb").innerHTML = `Review notes${total ? ` <span class="n ${left ? "" : "ok"}">${left ? left + " to answer" : "✓"}</span>` : ""}`;
+  }
+
   let tt;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 2600); }
 
-  function typing() { return $$(".rpf textarea", $("#panelin")).some(t => t.value.trim()); }
-  function refresh() { renderStatus(); drawPins(); if ($("#panel").classList.contains("open")) renderPanel(); }
+  function typing() { return $$(".rpf textarea").some(t => t.value.trim()) || $$(".edf").length > 0; }
+  function refresh() { renderStatus(); drawPins(); renderNotes(); if ($("#panel").classList.contains("open")) renderPanel(); }
 
   /* ---------- events ---------- */
   f.addEventListener("load", setupFrame);
@@ -413,7 +498,7 @@
   $("#cancelc").addEventListener("click", () => setCommenting(false));
   $("#general").addEventListener("click", () => { setCommenting(false); openForm({ action: "message", meta: {} }); });
   $("#appr").addEventListener("click", openApprove);
-  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") { if (st.pickCancel) st.pickCancel(); else closeModal(); } });
   $("#panelin").addEventListener("click", e => {
     const b = e.target.closest("button, img[data-zoom]"); if (!b) return;
     if (b.dataset.act === "comment") { setCommenting(true); return; }
@@ -428,14 +513,66 @@
     const f = e.target.closest(".rpf"); if (!f) return;
     e.preventDefault();
     const msg = f.elements.msg.value.trim(); if (!msg) return;
-    if (f.elements.name && f.elements.name.value.trim()) localStorage.setItem(NAME_KEY, f.elements.name.value.trim());
+    if (!(await ensureName())) return;
     const btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = "Sending…";
     await submit({ taskId: tid(st.cur), action: "message", message: msg, meta: { ref: f.dataset.ref, reply: true, page: page(st.cur).name } });
     refresh(); focusComment(f.dataset.ref); toast("Reply sent ↩");
   });
+  function afterChange() { refresh(); renderNotes(); }
+  async function onOpsClick(e) {
+    const b = e.target.closest("[data-edit],[data-del],[data-edit-cancel]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.hasAttribute("data-edit-cancel")) { b.closest(".edf").remove(); afterChange(); return; }
+    const box = b.closest(".cm, .rp"), p = box && $(".msg", box);
+    if (b.dataset.edit) {
+      if (!p || $(".edf", box)) return;
+      const f = document.createElement("form");
+      f.className = "edf"; f.dataset.ref = b.dataset.edit; f.dataset.task = b.dataset.task;
+      f.innerHTML = `<textarea name="msg" required></textarea><div class="edf-acts"><button type="button" data-edit-cancel>Cancel</button><button type="submit" class="go">Save</button></div>`;
+      $("textarea", f).value = p.dataset.text || "";
+      p.hidden = true; p.after(f); $("textarea", f).focus();
+      return;
+    }
+    if (b.dataset.del) {
+      const ok = confirm(b.hasAttribute("data-approval") ? "Undo your approval of this page?" : "Delete this? It will be removed for everyone.");
+      if (!ok) return;
+      b.disabled = true;
+      await submit({ taskId: b.dataset.task, action: "message", message: "", meta: { ref: b.dataset.del, op: "delete" } });
+      afterChange(); toast(b.hasAttribute("data-approval") ? "Approval undone" : "Deleted");
+    }
+  }
+  async function onEditSubmit(e) {
+    const f = e.target.closest(".edf"); if (!f) return false;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const msg = f.elements.msg.value.trim(); if (!msg) return true;
+    $("button[type=submit]", f).disabled = true;
+    await submit({ taskId: f.dataset.task, action: "message", message: msg, meta: { ref: f.dataset.ref, op: "edit" } });
+    f.remove(); afterChange(); toast("Saved ✓");
+    return true;
+  }
+  ["#panelin", "#codein"].forEach(sel => {
+    $(sel).addEventListener("click", onOpsClick, true);
+    $(sel).addEventListener("submit", onEditSubmit, true);
+  });
+  $("#codein").addEventListener("submit", async e => {
+    const f = e.target.closest(".rpf"); if (!f) return;
+    e.preventDefault();
+    const ta = f.elements.msg, msg = ta.value.trim(); if (!msg) return;
+    if (!(await ensureName())) return;
+    const li = f.closest("li"), title = li && $("b", li) ? $("b", li).textContent.trim() : "";
+    ta.value = ""; ta.blur();
+    await submit({ taskId: NOTES_TASK, action: "message", message: msg, meta: { ref: "note-" + f.dataset.note, reply: true, note: title } });
+    renderNotes(); toast("Reply sent ↩");
+  });
+  $("#who").addEventListener("change", async e => {
+    const v = e.target.value;
+    if (v === "__other") { localStorage.removeItem(NAME_KEY); await pickName(); renderWho(); }
+    else if (v) setName(v);
+    if ($("#panel").classList.contains("open")) renderPanel();
+  });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
-    if (!$("#modal").hidden) closeModal(); else if (st.commenting) setCommenting(false);
+    if (!$("#modal").hidden) { if (st.pickCancel) st.pickCancel(); else closeModal(); } else if (st.commenting) setCommenting(false);
   });
   addEventListener("message", e => {
     if (!e.data || e.data.la !== "nav") return;
@@ -451,16 +588,18 @@
     try { st.info = await (await fetch("pages.json", { cache: "no-store" })).json(); }
     catch (e) { document.body.insertAdjacentHTML("beforeend", "<p style='padding:80px 20px'>Couldn't load the pages. Open this from the dashboard link.</p>"); return; }
     st.pages = st.info.pages;
-    try { const pj = await (await fetch("../data/project.json", { cache: "no-store" })).json(); st.team = ((pj.agency && pj.agency.name) || "").split(" ")[0]; } catch (e) { /* badge is optional */ }
+    try { const pj = await (await fetch("../data/project.json", { cache: "no-store" })).json(); st.team = ((pj.agency && pj.agency.name) || "").split(" ")[0]; st.client = (pj.client && pj.client.contactFirstName) || ""; } catch (e) { /* badge is optional */ }
     $("#codein").innerHTML = st.info.notesHtml + (CONFIG.responsesEndpoint ? "" :
       "<p style='margin-top:18px;padding:10px;background:#fff7d6;border:1px solid #f3e19a;color:#6b5800'><b>Preview mode:</b> comments and approvals are saved in this browser only until the dashboard's responses link is set up.</p>");
+    decorateNotes(); renderNotes(); renderWho();
     const h = (location.hash || "#01").slice(1).split("~");
     const [n, d] = h[0].split("-");
     if (d === "m") setDevice("m");
     fit();
-    show(page(n) ? n : st.pages[0].id, h[1] || null);
+    show(page(n) ? n : st.pages[0].id, h[1] && h[1] !== "notes" ? h[1] : null);
+    if (h[1] === "notes") $("#cb").click();
     await fetchRemote(); refresh();
-    if (st.local.some(x => String(x.taskId).startsWith("LA-"))) { await flushLocal(); await fetchRemote(); refresh(); }
+    if (st.local.some(x => isReviewId(x.taskId))) { await flushLocal(); await fetchRemote(); refresh(); }
     if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) setInterval(async () => { if (document.visibilityState === "visible" && $("#modal").hidden && !typing()) { await fetchRemote(); refresh(); } }, CONFIG.refreshSeconds * 1000);
   })();
 })();
