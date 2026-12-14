@@ -105,14 +105,16 @@
     const rs = allResponses().filter(r => String(r.taskId || "").startsWith(prefix));
     const done = {}, pages = {};
     rs.forEach(r => { if (r.action === "resolve" || r.action === "reopen") done[parseMeta(r).ref] = r.action === "resolve"; });
-    rs.forEach(r => {
+    const isReply = r => r.action === "message" && !!parseMeta(r).ref;
+    const replies = rs.filter(isReply).map(r => Object.assign({}, r, { meta: parseMeta(r) }));
+    rs.filter(r => !isReply(r)).forEach(r => {
       const n = String(r.taskId).slice(prefix.length);
       const p = pages[n] || (pages[n] = { status: null, comments: [], pins: 0 });
       if (r.action === "approve" || r.action === "changes") p.status = r.action;
       if (["message", "changes", "approve"].includes(r.action)) {
         const meta = parseMeta(r);
         const pin = typeof meta.x === "number" ? ++p.pins : null;
-        if (r.action !== "approve") p.comments.push(Object.assign({}, r, { meta, pin, n, resolved: !!done[r.id] }));
+        if (r.action !== "approve") p.comments.push(Object.assign({}, r, { meta, pin, n, resolved: !!done[r.id], replies: replies.filter(x => x.meta.ref === r.id) }));
       }
     });
     const list = Object.values(pages);
@@ -505,6 +507,10 @@
       </div>`;
   }
 
+  function isTeam(name) {
+    const a = String(((state.project.agency || {}).name || "").split(" ")[0]).toLowerCase();
+    return !!a && String(name || "").toLowerCase().startsWith(a);
+  }
   function feedbackHtml(pg, dr) {
     const names = {};
     (pg.subpages || []).forEach(sp => { if (sp.review) names[sp.review] = sp.name; });
@@ -523,7 +529,15 @@
           ${c.shot ? `<img class="fb-shot" src="${esc(c.shot)}" alt="Screenshot">`
             : driveThumb(c.fileUrl) ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener"><img class="fb-shot" src="${esc(driveThumb(c.fileUrl))}" alt="Screenshot"></a>`
             : safeUrl(c.fileUrl) !== "#" ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>` : ""}
-          <a class="fb-open" href="${esc(safeUrl(reviewUrl(pg.review, c.n, c.id)))}">Show on the page →</a>
+          ${c.replies.length ? `<div class="fb-replies">${c.replies.map(r => `
+            <div class="fb-rp ${isTeam(r.name) ? "team" : ""}"><small><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? " · Louder team" : ""} · ${esc(fmtDate(r.timestamp, { month: "short", day: "numeric" }))}</small><p>${esc(r.message)}</p></div>`).join("")}</div>` : ""}
+          <div class="fb-acts">
+            <a class="fb-open" href="${esc(safeUrl(reviewUrl(pg.review, c.n, c.id)))}">Show on the page →</a>
+          </div>
+          <form class="composer fb-reply" data-reply-ref="${esc(c.id)}" data-reply-task="${esc(c.taskId)}">
+            <textarea name="msg" placeholder="Reply…" required style="min-height:40px"></textarea>
+            <button class="btn btn-primary btn-sm" type="submit">Reply</button>
+          </form>
         </div>`).join("")}</div>` : `<p style="color:var(--ink-3)">No open comments yet. Comments pinned on the designs show up here.</p>`}
     </div>`;
   }
@@ -1143,6 +1157,21 @@
   });
 
   document.addEventListener("submit", async e => {
+    const rf = e.target.closest("form[data-reply-ref]");
+    if (rf) {
+      e.preventDefault();
+      const text = rf.elements.msg.value.trim();
+      if (!text) return;
+      if (!getName()) {
+        const n = prompt("Your name (so we know who's replying):");
+        if (n && n.trim()) localStorage.setItem(NAME_KEY, n.trim());
+      }
+      $("button[type=submit]", rf).disabled = true;
+      await submit({ taskId: rf.dataset.replyTask, action: "message", message: text, meta: { ref: rf.dataset.replyRef, reply: true } });
+      toast("Reply sent ↩");
+      render();
+      return;
+    }
     const form = e.target.closest("form[data-comment]");
     if (!form) return;
     e.preventDefault();
@@ -1193,7 +1222,7 @@
     if (await flushLocal()) await fetchRemote();
     render();
     if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) {
-      setInterval(async () => { if (document.visibilityState === "visible") { await fetchRemote(); render(); } }, CONFIG.refreshSeconds * 1000);
+      setInterval(async () => { if (document.visibilityState === "visible" && !$$("#drawer textarea").some(t => t.value.trim())) { await fetchRemote(); render(); } }, CONFIG.refreshSeconds * 1000);
     }
     if (!localStorage.getItem(SEEN_KEY)) {
       localStorage.setItem(SEEN_KEY, "1");

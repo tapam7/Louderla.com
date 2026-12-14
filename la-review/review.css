@@ -86,3 +86,18 @@ iframe{border:0;background:#F7F7F7;transform-origin:top left;display:block}
 @media (max-width:1560px){.info{display:none}}
 @media (max-width:900px){.bar b{display:none}}
 @media (max-width:760px){select{min-width:0;flex:1}.pager{flex:1}.pager select{width:100%}.seg button{width:70px}}
+
+/* Replies */
+.tag.team{border-color:#0F0E0C;background:#0F0E0C;color:#fff}
+.replies{margin:10px 0 0 10px;padding-left:12px;border-left:2px solid #E0E0E0;display:grid;gap:8px}
+.rp{background:#F7F7F7;padding:8px 10px}
+.rp.team{background:#f1f6ff}
+.rp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#5c5c5c;margin-bottom:4px}
+.rp-top b{color:#0F0E0C;font-size:13px}
+.rp p{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;color:#0F0E0C}
+.rpf{margin-top:10px;display:grid;gap:6px}
+.rpf input,.rpf textarea{width:100%;font:14px/1.4 Arial,Helvetica,sans-serif;border:1px solid #bdbdb9;background:#fff;padding:8px 10px;border-radius:0}
+.rpf textarea{min-height:64px;resize:vertical}
+.rpf-acts{display:flex;justify-content:flex-end;gap:6px}
+.rpf-acts button{font:700 12px Arial;height:30px;padding:0 12px;border:1px solid #bdbdb9;background:#fff;cursor:pointer}
+.rpf-acts .go{background:#0F0E0C;border-color:#0F0E0C;color:#fff}

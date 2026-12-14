@@ -555,3 +555,11 @@ label.field > span { display: block; font-size: 13px; font-weight: 600; margin-b
 .fb-tag.chg { border-color: #ff4d2e; color: #c2311a; }
 .fb-shot { max-width: 100%; max-height: 200px; border: 1px solid var(--line); border-radius: 8px; justify-self: start; }
 .fb-open { font-size: 13px; font-weight: 700; justify-self: start; }
+
+/* Replies on design feedback */
+.fb-replies { display: grid; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 2px solid var(--line); }
+.fb-rp { background: #f6f5f1; border-radius: 8px; padding: 7px 10px; }
+.fb-rp.team { background: #eef4ff; }
+.fb-rp p { font-size: 13px; }
+.fb-acts { display: flex; gap: 12px; align-items: center; }
+.fb-reply { margin-top: 2px; }

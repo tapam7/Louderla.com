@@ -36,12 +36,16 @@
     return out.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
   }
   function forPage(n) { return all().filter(r => r.taskId === tid(n)); }
+  // A reply is a message that points at another comment (meta.ref).
+  function isReply(r) { return r.action === "message" && !!r.meta.ref; }
+  function isTeam(name) { const a = String(st.team || "").toLowerCase(); return !!a && String(name || "").toLowerCase().startsWith(a); }
   function itemsFor(n) {
     const rs = forPage(n), done = {};
     rs.filter(r => r.action === "resolve" || r.action === "reopen").forEach(r => { done[r.meta.ref] = r.action === "resolve"; });
+    const replies = rs.filter(isReply);
     let pin = 0;
-    return rs.filter(r => ["message", "changes", "approve"].includes(r.action))
-      .map(r => Object.assign(r, { resolved: !!done[r.id], pin: typeof r.meta.x === "number" ? ++pin : null }));
+    return rs.filter(r => ["message", "changes", "approve"].includes(r.action) && !isReply(r))
+      .map(r => Object.assign(r, { resolved: !!done[r.id], pin: typeof r.meta.x === "number" ? ++pin : null, replies: replies.filter(x => x.meta.ref === r.id) }));
   }
   function statusOf(n) {
     const rs = forPage(n).filter(r => r.action === "approve" || r.action === "changes");
@@ -255,8 +259,9 @@
   }
   function closePanel() { $("#panel").classList.remove("open"); $("#lb").setAttribute("aria-pressed", "false"); }
 
+  function fmtWhen(t) { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
   function cmHtml(i) {
-    const when = new Date(i.timestamp).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const when = fmtWhen(i.timestamp);
     const shot = i.shot ? `<img class="shot" src="${i.shot}" alt="Screenshot" data-zoom>`
       : driveThumb(i.fileUrl) ? `<a href="${esc(i.fileUrl)}" target="_blank" rel="noopener"><img class="shot" src="${esc(driveThumb(i.fileUrl))}" alt="Screenshot"></a>`
       : safeUrl(i.fileUrl) ? `<a class="shotlink" href="${esc(i.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>`
@@ -265,7 +270,7 @@
       <div class="cm ${i.resolved ? "res" : ""}" data-id="${esc(i.id)}">
         <div class="cm-top">
           ${i.pin ? `<span class="pin-n">${i.pin}</span>` : ""}
-          <b>${esc(i.name || "Client")}</b><span>${esc(when)}</span>
+          <b>${esc(i.name || "Client")}</b>${isTeam(i.name) ? `<span class="tag team">Louder team</span>` : ""}<span>${esc(when)}</span>
           ${i.action === "approve" ? `<span class="tag appr">Approved</span>` : ""}
           ${i.action === "changes" ? `<span class="tag chg">Changes requested</span>` : ""}
           ${i.pin ? `<span class="tag">${i.meta.device === "m" ? "Mobile" : "Desktop"}</span>` : ""}
@@ -278,7 +283,18 @@
           ${i.action !== "approve" ? (i.resolved
             ? `<button type="button" data-reopen="${esc(i.id)}">↺ Reopen</button>`
             : `<button type="button" data-resolve="${esc(i.id)}">✓ Mark done</button>`) : ""}
+          <button type="button" data-reply="${esc(i.id)}">↩ Reply${i.replies.length ? ` (${i.replies.length})` : ""}</button>
         </div>
+        ${i.replies.length ? `<div class="replies">${i.replies.map(r => `
+          <div class="rp ${isTeam(r.name) ? "team" : ""}">
+            <div class="rp-top"><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? `<span class="tag team">Louder team</span>` : ""}<span>${esc(fmtWhen(r.timestamp))}</span></div>
+            <p>${esc(r.message)}</p>
+          </div>`).join("")}</div>` : ""}
+        <form class="rpf" data-ref="${esc(i.id)}" ${st.replyOpen === i.id ? "" : "hidden"}>
+          ${getName() ? "" : `<input type="text" name="name" required placeholder="Your name">`}
+          <textarea name="msg" required placeholder="Write a reply…"></textarea>
+          <div class="rpf-acts"><button type="button" data-cancel-reply>Cancel</button><button type="submit" class="go">Reply</button></div>
+        </form>
       </div>`;
   }
 
@@ -382,6 +398,7 @@
   let tt;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 2600); }
 
+  function typing() { return $$(".rpf textarea", $("#panelin")).some(t => t.value.trim()); }
   function refresh() { renderStatus(); drawPins(); if ($("#panel").classList.contains("open")) renderPanel(); }
 
   /* ---------- events ---------- */
@@ -407,7 +424,25 @@
     if (b.dataset.show) return focusComment(b.dataset.show);
     if (b.dataset.resolve) return mark(b.dataset.resolve, true);
     if (b.dataset.reopen) return mark(b.dataset.reopen, false);
+    if (b.dataset.reply) {
+      st.replyOpen = st.replyOpen === b.dataset.reply ? null : b.dataset.reply;
+      $$(".rpf", $("#panelin")).forEach(f => { f.hidden = f.dataset.ref !== st.replyOpen; });
+      const ta = st.replyOpen && $(`.rpf[data-ref="${CSS.escape(st.replyOpen)}"] textarea`);
+      if (ta) ta.focus();
+      return;
+    }
+    if (b.hasAttribute("data-cancel-reply")) { st.replyOpen = null; b.closest(".rpf").hidden = true; return; }
     if (b.hasAttribute("data-zoom")) { const w = window.open(); if (w) { w.document.write(`<title>Screenshot</title><body style="margin:0;background:#222"><img src="${b.src}" style="max-width:100%;display:block;margin:auto">`); } }
+  });
+  $("#panelin").addEventListener("submit", async e => {
+    const f = e.target.closest(".rpf"); if (!f) return;
+    e.preventDefault();
+    const msg = f.elements.msg.value.trim(); if (!msg) return;
+    if (f.elements.name && f.elements.name.value.trim()) localStorage.setItem(NAME_KEY, f.elements.name.value.trim());
+    const btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = "Sending…";
+    st.replyOpen = null;
+    await submit({ taskId: tid(st.cur), action: "message", message: msg, meta: { ref: f.dataset.ref, reply: true, page: page(st.cur).name } });
+    refresh(); focusComment(f.dataset.ref); toast("Reply sent ↩");
   });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
@@ -427,6 +462,7 @@
     try { st.info = await (await fetch("pages.json", { cache: "no-store" })).json(); }
     catch (e) { document.body.insertAdjacentHTML("beforeend", "<p style='padding:80px 20px'>Couldn't load the pages. Open this from the dashboard link.</p>"); return; }
     st.pages = st.info.pages;
+    try { const pj = await (await fetch("../data/project.json", { cache: "no-store" })).json(); st.team = ((pj.agency && pj.agency.name) || "").split(" ")[0]; } catch (e) { /* badge is optional */ }
     $("#codein").innerHTML = st.info.notesHtml + (CONFIG.responsesEndpoint ? "" :
       "<p style='margin-top:18px;padding:10px;background:#fff7d6;border:1px solid #f3e19a;color:#6b5800'><b>Preview mode:</b> comments and approvals are saved in this browser only until the dashboard's responses link is set up.</p>");
     const h = (location.hash || "#01").slice(1).split("~");
@@ -436,6 +472,6 @@
     show(page(n) ? n : st.pages[0].id, h[1] || null);
     await fetchRemote(); refresh();
     if (st.local.some(x => String(x.taskId).startsWith("LA-"))) { await flushLocal(); await fetchRemote(); refresh(); }
-    if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) setInterval(async () => { if (document.visibilityState === "visible" && $("#modal").hidden) { await fetchRemote(); refresh(); } }, CONFIG.refreshSeconds * 1000);
+    if (CONFIG.responsesEndpoint && CONFIG.refreshSeconds > 0) setInterval(async () => { if (document.visibilityState === "visible" && $("#modal").hidden && !typing()) { await fetchRemote(); refresh(); } }, CONFIG.refreshSeconds * 1000);
   })();
 })();
