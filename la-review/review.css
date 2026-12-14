@@ -95,9 +95,10 @@ iframe{border:0;background:#F7F7F7;transform-origin:top left;display:block}
 .rp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#5c5c5c;margin-bottom:4px}
 .rp-top b{color:#0F0E0C;font-size:13px}
 .rp p{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;color:#0F0E0C}
-.rpf{margin-top:10px;display:grid;gap:6px}
+.rpf{margin-top:10px;display:grid;gap:6px;border-top:1px solid #E0E0E0;padding-top:10px}
 .rpf input,.rpf textarea{width:100%;font:14px/1.4 Arial,Helvetica,sans-serif;border:1px solid #bdbdb9;background:#fff;padding:8px 10px;border-radius:0}
-.rpf textarea{min-height:64px;resize:vertical}
-.rpf-acts{display:flex;justify-content:flex-end;gap:6px}
-.rpf-acts button{font:700 12px Arial;height:30px;padding:0 12px;border:1px solid #bdbdb9;background:#fff;cursor:pointer}
-.rpf-acts .go{background:#0F0E0C;border-color:#0F0E0C;color:#fff}
+.rpf textarea{min-height:38px;height:38px;resize:none;transition:height .15s}
+.rpf textarea:focus,.rpf textarea:not(:placeholder-shown){height:72px}
+.rpf-row{display:flex;gap:6px;align-items:flex-start}
+.rpf-row textarea{flex:1}
+.rpf .go{font:700 12px Arial;height:38px;padding:0 14px;border:1px solid #0F0E0C;background:#0F0E0C;color:#fff;cursor:pointer}

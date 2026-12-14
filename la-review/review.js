@@ -283,17 +283,15 @@
           ${i.action !== "approve" ? (i.resolved
             ? `<button type="button" data-reopen="${esc(i.id)}">↺ Reopen</button>`
             : `<button type="button" data-resolve="${esc(i.id)}">✓ Mark done</button>`) : ""}
-          <button type="button" data-reply="${esc(i.id)}">↩ Reply${i.replies.length ? ` (${i.replies.length})` : ""}</button>
         </div>
         ${i.replies.length ? `<div class="replies">${i.replies.map(r => `
           <div class="rp ${isTeam(r.name) ? "team" : ""}">
             <div class="rp-top"><b>${esc(r.name || "Client")}</b>${isTeam(r.name) ? `<span class="tag team">Louder team</span>` : ""}<span>${esc(fmtWhen(r.timestamp))}</span></div>
             <p>${esc(r.message)}</p>
           </div>`).join("")}</div>` : ""}
-        <form class="rpf" data-ref="${esc(i.id)}" ${st.replyOpen === i.id ? "" : "hidden"}>
+        <form class="rpf" data-ref="${esc(i.id)}">
           ${getName() ? "" : `<input type="text" name="name" required placeholder="Your name">`}
-          <textarea name="msg" required placeholder="Write a reply…"></textarea>
-          <div class="rpf-acts"><button type="button" data-cancel-reply>Cancel</button><button type="submit" class="go">Reply</button></div>
+          <div class="rpf-row"><textarea name="msg" rows="1" required placeholder="↩ Reply to ${esc(i.name || "this comment")}…"></textarea><button type="submit" class="go">Reply</button></div>
         </form>
       </div>`;
   }
@@ -424,14 +422,6 @@
     if (b.dataset.show) return focusComment(b.dataset.show);
     if (b.dataset.resolve) return mark(b.dataset.resolve, true);
     if (b.dataset.reopen) return mark(b.dataset.reopen, false);
-    if (b.dataset.reply) {
-      st.replyOpen = st.replyOpen === b.dataset.reply ? null : b.dataset.reply;
-      $$(".rpf", $("#panelin")).forEach(f => { f.hidden = f.dataset.ref !== st.replyOpen; });
-      const ta = st.replyOpen && $(`.rpf[data-ref="${CSS.escape(st.replyOpen)}"] textarea`);
-      if (ta) ta.focus();
-      return;
-    }
-    if (b.hasAttribute("data-cancel-reply")) { st.replyOpen = null; b.closest(".rpf").hidden = true; return; }
     if (b.hasAttribute("data-zoom")) { const w = window.open(); if (w) { w.document.write(`<title>Screenshot</title><body style="margin:0;background:#222"><img src="${b.src}" style="max-width:100%;display:block;margin:auto">`); } }
   });
   $("#panelin").addEventListener("submit", async e => {
@@ -440,7 +430,6 @@
     const msg = f.elements.msg.value.trim(); if (!msg) return;
     if (f.elements.name && f.elements.name.value.trim()) localStorage.setItem(NAME_KEY, f.elements.name.value.trim());
     const btn = $("button[type=submit]", f); btn.disabled = true; btn.textContent = "Sending…";
-    st.replyOpen = null;
     await submit({ taskId: tid(st.cur), action: "message", message: msg, meta: { ref: f.dataset.ref, reply: true, page: page(st.cur).name } });
     refresh(); focusComment(f.dataset.ref); toast("Reply sent ↩");
   });
