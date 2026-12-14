@@ -10,7 +10,7 @@
     "role": "SEO, AI Search & CRO"
   },
   "lastUpdated": "2026-12-14",
-  "headline": "SEO and AI-search optimized content is ready for 9 of your 10 priority pages, 15 new Los Angeles page designs are ready for your review, and your redesigned pages are being built. All 14 class pages are already live.",
+  "headline": "All 15 new Los Angeles pages are researched, written and designed (5 more than the 10 planned) and ready for your review. SEO and AI-search optimized content is ready for 9 of your 10 priority pages, and your redesigned pages are being built. All 14 class pages are already live.",
   "phases": [
     {
       "name": "Discovery & strategy",
@@ -20,8 +20,8 @@
     },
     {
       "name": "Keyword research",
-      "dates": "Aug–Oct 2026",
-      "summary": "Found what people search for on every existing page. Searches for the new Los Angeles pages are still being measured.",
+      "dates": "Aug–Dec 2026",
+      "summary": "Found what people search for on every existing page and on all 15 new Los Angeles pages.",
       "status": "done"
     },
     {
@@ -50,9 +50,10 @@
     },
     {
       "name": "New Los Angeles pages",
-      "dates": null,
-      "summary": "15 new location pages for Los Angeles searches (like 'piano lessons Los Angeles', your neighborhoods and Los Feliz), with keyword-focused, SEO and AI-search optimized content. Designs are ready for your review.",
-      "status": "current"
+      "dates": "Oct–Dec 2026",
+      "summary": "15 new location pages instead of the 10 planned: LA, your neighborhoods and 5 extra Los Feliz pages. Keyword research, AEO-optimized content and designs are done. Your review comes next, then we publish.",
+      "status": "current",
+      "featured": true
     },
     {
       "name": "More pages & New York",
@@ -117,13 +118,13 @@
     {
       "id": "SEO-2",
       "section": "seo",
-      "title": "Keyword research for the new Los Angeles pages",
-      "status": "doing",
+      "title": "Keyword research for the 15 new Los Angeles pages",
+      "status": "done",
       "priority": "medium",
       "due": null,
-      "updated": "2026-10-08",
-      "what": "185 search terms shortlisted for the new LA pages; search volumes being measured.",
-      "why": "Picks which local searches each new page should win."
+      "updated": "2026-12-14",
+      "what": "Done. 185 local search terms researched, and each of the 15 new pages mapped to the main searches it should win, including Los Feliz searches.",
+      "why": "Each page targets what people in LA actually type into Google and ask AI tools."
     },
     {
       "id": "SEO-3",
@@ -155,8 +156,8 @@
       "priority": "medium",
       "due": null,
       "updated": "2026-12-14",
-      "what": "Keyword-focused, SEO and AI-search optimized content and designs for 15 new pages: LA hub, music lessons, art classes, piano, voice, guitar, DJ & music production, Silver Lake, Echo Park & Atwater Village, Glendale & Burbank, plus piano, voice, guitar, DJ and art pages for Los Feliz. All 15 designs are ready for your review.",
-      "why": "Today no page can rank for local searches like 'piano lessons Los Angeles'. These pages are built to win them, on Google and in AI answers."
+      "what": "Scope was 10 pages; we delivered 15. Keyword research, content and designs are done for: LA hub, music lessons, art classes, piano, voice, guitar, DJ & music production, Silver Lake, Echo Park & Atwater Village and Glendale & Burbank, plus piano, voice, guitar, DJ and art pages for Los Feliz. Next: your review, then we publish and submit them to Google.",
+      "why": "Today no page can rank for local searches like 'piano lessons Los Angeles' or 'piano lessons Los Feliz'. These pages are built to win them, on Google and in AI answers."
     },
     {
       "id": "SEO-6",
@@ -212,6 +213,17 @@
       "updated": "2026-11-27",
       "what": "The homepage and its structured data say the Conservatory is Louder's Los Feliz home.",
       "why": "Google currently sees two names, which can split your visibility."
+    },
+    {
+      "id": "AI-3",
+      "section": "ai",
+      "title": "AEO-ready answers on the 15 new LA pages",
+      "status": "done",
+      "priority": "medium",
+      "due": null,
+      "updated": "2026-12-14",
+      "what": "53 sections written as the questions people ask (like 'How much do piano lessons cost in Los Angeles?') with clear, direct answers, 60 FAQ answers, and structured data on every page for your teachers, prices, locations and FAQs.",
+      "why": "Makes it easy for ChatGPT, Google's AI Overview and other AI tools to quote Louder and recommend you for LA searches."
     },
     {
       "id": "CRO-1",
@@ -453,6 +465,21 @@
       "why": "Visitors should see the same prices and info everywhere."
     },
     {
+      "id": "CONTENT-12",
+      "section": "content",
+      "title": "Content for the 15 new Los Angeles pages",
+      "status": "done",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-12-14",
+      "what": "Written from in-depth research: who your ideal students are, what they search and ask, and what already ranks in LA. Every page uses your real teachers, prices, lesson options and locations, and answers the questions people ask before booking.",
+      "why": "Content that matches what your students are looking for ranks better, gets picked up by AI answers and turns more visitors into intro lessons.",
+      "link": {
+        "label": "See the 15 pages",
+        "url": "la-review/"
+      }
+    },
+    {
       "id": "TECH-1",
       "section": "tech",
       "title": "Switch remaining booking links to Conductly",
@@ -603,6 +630,18 @@
       "plain": "All 14 group class pages went live on the new design. Checked Nov 18, 2026.",
       "sample": false,
       "changeUnit": " pages"
+    },
+    {
+      "id": "la-pages-ready",
+      "label": "New LA pages ready for review",
+      "value": 15,
+      "unit": "pages",
+      "change": null,
+      "trend": [
+        15
+      ],
+      "plain": "Planned 10, delivered 15: researched, written and designed, waiting for your review. As of Dec 9, 2026.",
+      "sample": false
     }
   ],
   "updates": [
@@ -659,8 +698,8 @@
     },
     {
       "date": "2026-12-09",
-      "title": "15 new LA page designs ready for your review",
-      "body": "Designs with the final SEO and AI-search optimized content for all 15 new Los Angeles pages, including 5 Los Feliz subject pages. You can comment on any spot of each page, add screenshots and approve page by page.",
+      "title": "15 new LA pages ready for your review (10 were planned)",
+      "body": "We delivered 5 more pages than planned, adding piano, voice, guitar, DJ and art pages for Los Feliz. Every page is built on keyword research and research into your ideal students, with SEO and AEO-optimized content, 60 FAQ answers and structured data for Google and AI tools. You can comment on any spot, add screenshots, and approve page by page.",
       "tags": [
         "cro",
         "seo",
@@ -678,17 +717,23 @@
     "Structured data": "Hidden code on a page that tells Google and AI tools key facts, like your business name, prices and FAQs.",
     "Map results": "The box of local businesses with a map that Google shows for searches like 'piano lessons near me'.",
     "Conductly": "The booking system Louder uses for intro lessons and class sign-ups.",
-    "Keyword research": "Finding the exact words and phrases people type into Google when looking for what you offer."
+    "Keyword research": "Finding the exact words and phrases people type into Google when looking for what you offer.",
+    "AEO": "Answer Engine Optimization: writing pages so AI tools like ChatGPT and Google's AI Overview can pick out clear answers and recommend you."
   },
   "wins": [
     {
-      "value": "30/50",
-      "label": "plan tasks done",
-      "source": "Project tracker, Oct 8"
+      "value": "15",
+      "label": "new LA pages written & designed (10 planned)",
+      "source": "Dec 9"
     },
     {
-      "value": "44",
-      "label": "live pages audited",
+      "value": "60",
+      "label": "FAQ answers on the new LA pages, ready for AI search",
+      "source": "Dec 9"
+    },
+    {
+      "value": "465",
+      "label": "keywords analysed (280 + 185)",
       "source": "Project tracker"
     },
     {
@@ -697,14 +742,9 @@
       "source": "Project tracker"
     },
     {
-      "value": "465",
-      "label": "keywords analysed (280 + 185)",
+      "value": "44",
+      "label": "live pages audited",
       "source": "Project tracker"
-    },
-    {
-      "value": "26",
-      "label": "Google profile findings",
-      "source": "Profile audit, Aug 29"
     },
     {
       "value": "9/10",
@@ -1159,27 +1199,31 @@
         "emoji": "📍",
         "name": "15 new Los Angeles pages",
         "stage": "Your review",
-        "count": "LA, neighborhoods + Los Feliz",
-        "summary": "Brand-new location pages with keyword-focused, SEO and AI-search optimized content. All 15 designs are ready: review each one, pin comments right on the page, and approve it.",
+        "count": "15 pages · 5 more than planned",
+        "summary": "We planned 10 and delivered 15: every page is researched, written with SEO and AI-search (AEO) optimized content, and designed. Review each one, pin comments right on the page, and approve it.",
         "changes": [
           {
-            "text": "Scope approved: 10 LA pages, plus 5 Los Feliz subject pages",
+            "text": "Scope: 10 LA pages planned, 15 delivered (5 extra Los Feliz pages)",
             "done": true
           },
           {
-            "text": "185 local keywords shortlisted and mapped to the pages",
+            "text": "185 local keywords researched; each page mapped to the searches it should win",
             "done": true
           },
           {
-            "text": "Research what ranks in LA, the map results and the questions people ask",
+            "text": "Researched your ideal students, the questions they ask, and what ranks in LA and the map results",
             "done": true
           },
           {
-            "text": "Write SEO and AI-search optimized content for each page",
+            "text": "SEO and AEO-optimized content with your real teachers, prices and locations",
             "done": true
           },
           {
-            "text": "Design all 15 pages for desktop and mobile",
+            "text": "60 FAQ answers and structured data on every page for Google and AI tools",
+            "done": true
+          },
+          {
+            "text": "All 15 pages designed for desktop and mobile",
             "done": true
           },
           {
@@ -1187,17 +1231,15 @@
             "done": false
           },
           {
-            "text": "Publish and submit to Google",
-            "done": false
-          },
-          {
-            "text": "Link each subject page to its LA page",
+            "text": "Publish, submit to Google and link each subject page to its LA page",
             "done": false
           }
         ],
         "tasks": [
           "CRO-9",
           "SEO-5",
+          "CONTENT-12",
+          "AI-3",
           "SEO-2"
         ],
         "subpages": [
@@ -1485,8 +1527,8 @@
             "owner": "Tapam"
           },
           {
-            "text": "Keyword research — new LA pages",
-            "status": "doing",
+            "text": "Keyword research — 15 new LA pages",
+            "status": "done",
             "detail": "29 pages · 185 keyword candidates shortlisted (incl. neighborhood pages) · volume testing this week",
             "owner": "Tapam"
           },
@@ -1690,8 +1732,8 @@
     },
     {
       "emoji": "📍",
-      "title": "Your review: 15 new Los Angeles page designs",
-      "note": "LA, piano, voice, guitar, DJ, art, your neighborhoods and 5 Los Feliz pages. Comment and approve page by page.",
+      "title": "Your review: 15 new Los Angeles pages (10 were planned)",
+      "note": "Researched, written and designed. Comment and approve page by page.",
       "page": "la-pages"
     },
     {

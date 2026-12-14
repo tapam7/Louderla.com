@@ -236,7 +236,7 @@
     const doing = all.filter(t => t.status === "doing").length;
     const waiting = all.filter(t => t.status === "review" || t.status === "input").length;
     const pct = all.length ? Math.round((done / all.length) * 100) : 0;
-    const phase = (p.phases || []).find(x => x.status === "current");
+    const phase = (p.phases || []).find(x => x.featured && x.status === "current") || (p.phases || []).find(x => x.status === "current");
     const C = 2 * Math.PI * 78;
 
     $("#hero").innerHTML = `
