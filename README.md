@@ -72,6 +72,17 @@ Edit `data/project.json` on GitHub (pencil icon) or ask Claude to do it, then co
 
 **Task fields:** `id`, `section` (`seo` · `ai` · `cro` · `content` · `tech`), `title`, `status`, `priority` (`high` · `medium` · `low`), `due`, `updated`, `what`, `why`, optional `ask`, optional `link: { "label", "url" }`, and optional `comments: [{ "by": "agency", "date", "text" }]`.
 
+## Design reviews (la-review/)
+
+`la-review/` shows the 15 new Los Angeles page designs one by one, on desktop and mobile, exactly as in the design file.
+The client can pin a comment on any spot, mark it as design or content, attach a screenshot, request changes, and approve each page.
+Comments and approvals are saved as responses (taskId `LA-01` … `LA-15`) and show up on the dashboard in the
+"15 new Los Angeles pages" card and in "Needs you" (task CRO-9 completes itself when all 15 pages are approved).
+
+- To rebuild the pages from a new version of the design file: `python3 tools/import_la_design.py path/to/design.html`
+- If you set up the Apps Script backend before this was added, paste the new `backend/apps-script.gs` and redeploy
+  (Deploy → Manage deployments → edit → New version), so comment positions and "done" marks are stored.
+
 ## Preview locally
 
 ```bash

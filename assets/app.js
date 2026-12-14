@@ -96,7 +96,40 @@
     return out.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
   }
 
+  /* Design review (la-review/): per-page approvals and pinned comments, stored as responses with taskId PREFIX+NN. */
+  function parseMeta(r) {
+    if (r.meta && typeof r.meta === "object") return r.meta;
+    try { return JSON.parse(r.meta || "{}") || {}; } catch (e) { return {}; }
+  }
+  function designReview(prefix) {
+    const rs = allResponses().filter(r => String(r.taskId || "").startsWith(prefix));
+    const done = {}, pages = {};
+    rs.forEach(r => { if (r.action === "resolve" || r.action === "reopen") done[parseMeta(r).ref] = r.action === "resolve"; });
+    rs.forEach(r => {
+      const n = String(r.taskId).slice(prefix.length);
+      const p = pages[n] || (pages[n] = { status: null, comments: [], pins: 0 });
+      if (r.action === "approve" || r.action === "changes") p.status = r.action;
+      if (["message", "changes", "approve"].includes(r.action)) {
+        const meta = parseMeta(r);
+        const pin = typeof meta.x === "number" ? ++p.pins : null;
+        if (r.action !== "approve") p.comments.push(Object.assign({}, r, { meta, pin, n, resolved: !!done[r.id] }));
+      }
+    });
+    const list = Object.values(pages);
+    return {
+      pages,
+      approved: list.filter(p => p.status === "approve").length,
+      open: list.reduce((a, p) => a + p.comments.filter(c => !c.resolved).length, 0),
+      comments: Object.values(pages).flatMap(p => p.comments).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+    };
+  }
+  function reviewUrl(rv, n, id) { return rv.url + (n ? "#" + n + (id ? "~" + id : "") : ""); }
+
   function effective(task) {
+    if (task.review && task.status === "review") {
+      const dr = designReview(task.review.prefix);
+      if (dr.approved >= task.review.total) return Object.assign({}, task, { status: "done", flag: "approved", origStatus: task.status });
+    }
     const since = new Date((task.updated || "1970-01-01") + "T00:00:00");
     const rs = allResponses().filter(r => r.taskId === task.id && ["approve", "changes", "input"].includes(r.action) && new Date(r.timestamp) >= since);
     const last = rs[rs.length - 1];
@@ -246,8 +279,10 @@
             </div>
             <h3 data-open="${esc(t.id)}">${esc(t.title)}</h3>
             <p class="ask">${gloss(t.ask || t.what)}</p>
+            ${t.review ? reviewProgress(t.review) : ""}
             <div class="actions">
-              ${isApprove
+              ${t.review ? `<a class="btn btn-approve btn-sm" href="${esc(safeUrl(t.review.url))}">🎨 Open the designs →</a>`
+                : isApprove
                 ? `<button class="btn btn-approve btn-sm" data-approve="${esc(t.id)}">✓ Approve</button>
                    <button class="btn btn-change btn-sm" data-changes="${esc(t.id)}">Request changes</button>`
                 : `<button class="btn btn-send btn-sm" data-input="${esc(t.id)}">↑ Send it</button>`}
@@ -257,6 +292,13 @@
         }).join("")}
       </div>
       ${waiting.length > 3 ? `<div class="more-row"><button class="btn btn-ghost btn-sm" data-toggle-asks>${state.showAllAsks ? "Show fewer" : `Show all ${waiting.length} →`}</button></div>` : ""}`;
+  }
+
+  function reviewProgress(rv) {
+    const dr = designReview(rv.prefix);
+    const pct = Math.round(dr.approved / rv.total * 100);
+    return `<div class="rv-prog"><span class="progress" style="--c:var(--ok)"><i style="width:${pct}%"></i></span>
+      <small>${dr.approved} of ${rv.total} pages approved${dr.open ? ` · ${dr.open} open comment${dr.open > 1 ? "s" : ""}` : ""}</small></div>`;
   }
 
   /* ---------------- Now in focus ---------------- */
@@ -316,6 +358,7 @@
         const wait = pageWaiting(pg);
         const done = pg.changes.filter(c => c.done).length;
         const isLive = pg.stage === "Live";
+        const dr = pg.review ? designReview(pg.review.prefix) : null;
         return `
         <article class="rd-card ${isLive ? "is-live" : ""}">
           <div class="rd-top">
@@ -326,8 +369,9 @@
           ${stepper(pg.stage)}
           <p class="rd-sum">${esc(pg.summary)}</p>
           <div class="rd-foot">
-            <span class="rd-count">${done}/${pg.changes.length} changes done</span>
+            <span class="rd-count">${dr ? `${dr.approved}/${pg.review.total} approved${dr.open ? ` · ${dr.open} comment${dr.open > 1 ? "s" : ""}` : ""}` : `${done}/${pg.changes.length} changes done`}</span>
             <span class="rd-actions">
+              ${dr ? `<a class="btn btn-approve btn-sm" href="${esc(safeUrl(pg.review.url))}">🎨 Review designs</a>` : ""}
               ${pg.url ? `<a class="btn btn-ghost btn-sm" href="${esc(safeUrl(pg.url))}" target="_blank" rel="noopener">${isLive ? "View live ↗" : "Current page ↗"}</a>` : ""}
               <button class="btn btn-primary btn-sm" data-page="${esc(pg.id)}">Details</button>
             </span>
@@ -390,8 +434,18 @@
     if (!pg) return closeDrawer();
     const all = tasks();
     const linked = (pg.tasks || []).map(t => all.find(x => x.id === t)).filter(Boolean);
-    const wait = linked.filter(t => t.status === "review" || t.status === "input");
+    const wait = linked.filter(t => (t.status === "review" || t.status === "input") && !t.review);
     const kindCls = { ok: "st-done", you: "st-input", fix: "st-review", plan: "st-todo" };
+    const dr = pg.review ? designReview(pg.review.prefix) : null;
+    const subStatus = sp => {
+      if (!dr || !sp.review) return `<span class="status ${kindCls[sp.kind] || "st-todo"}">${esc(sp.note)}</span>`;
+      const p = dr.pages[sp.review];
+      const open = p ? p.comments.filter(c => !c.resolved).length : 0;
+      if (p && p.status === "approve") return `<span class="status st-done">✓ Approved</span>`;
+      if (p && p.status === "changes") return `<span class="status st-review">✎ Changes requested</span>`;
+      if (open) return `<span class="status st-input">💬 ${open} comment${open > 1 ? "s" : ""}</span>`;
+      return `<span class="status st-input">${esc(sp.note)}</span>`;
+    };
     $("#drawer").innerHTML = `
       <div class="drawer-head">
         <div class="top">
@@ -403,6 +457,11 @@
       </div>
       <div class="drawer-body">
         <div class="explain"><h4>Where it's at</h4><p>${esc(pg.summary)}</p></div>
+        ${dr ? `<div class="ask-box"><h4>🎨 ${esc(pg.review.label)}</h4>
+          <p>${esc(pg.review.how)}</p>
+          ${reviewProgress(pg.review)}
+          <div class="actions"><a class="btn btn-approve" href="${esc(safeUrl(pg.review.url))}">Open the designs →</a></div>
+        </div>` : ""}
         ${wait.length ? `<div class="ask-box"><h4>Waiting on you</h4>${wait.map(t => `
           <div class="wait-row"><p>${esc(t.title)}</p>
             ${t.status === "review"
@@ -419,17 +478,42 @@
         ${pg.subpages ? `<div class="thread"><h4>Pages (${pg.subpages.length})</h4>
           <div class="sub-list">${pg.subpages.map(sp => `
             <div class="sub-row">
-              ${sp.url ? `<a href="${esc(safeUrl(sp.url))}" target="_blank" rel="noopener">${esc(sp.name)} ↗</a>` : `<span>${esc(sp.name)}</span>`}
-              <span class="status ${kindCls[sp.kind] || "st-todo"}">${esc(sp.note)}</span>
+              ${dr && sp.review ? `<a href="${esc(safeUrl(reviewUrl(pg.review, sp.review)))}">${esc(sp.name)} →</a>`
+                : sp.url ? `<a href="${esc(safeUrl(sp.url))}" target="_blank" rel="noopener">${esc(sp.name)} ↗</a>` : `<span>${esc(sp.name)}</span>`}
+              ${subStatus(sp)}
             </div>`).join("")}</div>
           ${pg.subpagesNote ? `<p class="hint">${esc(pg.subpagesNote)}</p>` : ""}
         </div>` : ""}
+        ${dr ? feedbackHtml(pg, dr) : ""}
         ${linked.length ? `<div class="thread"><h4>Related tasks</h4>
           <div class="list">${linked.map(t => { const s = section(t.section); return `
             <button class="list-row" style="--c:${s.color};grid-template-columns:1fr auto" data-open="${esc(t.id)}">
               <span class="t"><i></i>${esc(t.title)}</span><span>${statusPill(t)}</span>
             </button>`; }).join("")}</div></div>` : ""}
       </div>`;
+  }
+
+  function feedbackHtml(pg, dr) {
+    const names = {};
+    (pg.subpages || []).forEach(sp => { if (sp.review) names[sp.review] = sp.name; });
+    const types = { design: "Design", content: "Content", both: "Design + content" };
+    const open = dr.comments.filter(c => !c.resolved), done = dr.comments.length - open.length;
+    return `<div class="thread"><h4>Design feedback (${open.length} open${done ? `, ${done} done` : ""})</h4>
+      ${open.length ? `<div class="fb-list">${open.map(c => `
+        <div class="fb">
+          <div class="fb-top">
+            ${c.pin ? `<span class="fb-pin">${c.pin}</span>` : ""}
+            <b>${esc(c.n)} · ${esc(names[c.n] || c.meta.page || "Page")}</b>
+            ${c.action === "changes" ? `<span class="fb-tag chg">Changes requested</span>` : ""}
+            ${types[c.meta.type] ? `<span class="fb-tag ${esc(c.meta.type)}">${types[c.meta.type]}</span>` : ""}
+            ${c.pin ? `<span class="fb-tag">${c.meta.device === "m" ? "Mobile" : "Desktop"}</span>` : ""}
+          </div>
+          <small>${esc(c.name || "Client")} · ${esc(fmtDate(c.timestamp, { month: "short", day: "numeric" }))}${c.meta.where ? ` · near “${esc(c.meta.where)}”` : ""}</small>
+          ${c.message ? `<p>${esc(c.message)}</p>` : ""}
+          ${c.shot ? `<img class="fb-shot" src="${esc(c.shot)}" alt="Screenshot">` : safeUrl(c.fileUrl) !== "#" ? `<a href="${esc(c.fileUrl)}" target="_blank" rel="noopener">🖼 View screenshot ↗</a>` : ""}
+          <a class="fb-open" href="${esc(safeUrl(reviewUrl(pg.review, c.n, c.id)))}">Show on the page →</a>
+        </div>`).join("")}</div>` : `<p style="color:var(--ink-3)">No open comments yet. Comments pinned on the designs show up here.</p>`}
+    </div>`;
   }
 
   function renderTabs() {
@@ -718,7 +802,7 @@
         </div>
       </div>`;
   }
-  function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
+  function safeUrl(u) { return /^https?:\/\//i.test(u) || /^la-review\/[\w#~.-]*$/.test(u || "") ? u : "#"; }
 
   function openDrawer(id) {
     state.openPage = null;
@@ -744,7 +828,15 @@
     const s = section(t.section);
     const thread = threadFor(t);
     let actionBox = "";
-    if (t.status === "review") {
+    if (t.status === "review" && t.review) {
+      actionBox = `
+        <div class="ask-box">
+          <h4>Needs your review</h4>
+          <p>${gloss(t.ask || "")}</p>
+          ${reviewProgress(t.review)}
+          <div class="actions"><a class="btn btn-approve" href="${esc(safeUrl(t.review.url))}">🎨 Open the designs →</a></div>
+        </div>`;
+    } else if (t.status === "review") {
       actionBox = `
         <div class="ask-box">
           <h4>Needs your OK</h4>

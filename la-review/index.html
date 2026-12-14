@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Louder LA Pages · Design Review</title>
+<link rel="icon" href="https://cdn.prod.website-files.com/651b2bc9c40ff2b9aaae30ee/66185d307a7bfd55c00967b8_louder%20favicon%203.png">
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<div class="bar" id="bar">
+  <a class="btn back" href="../" title="Back to the dashboard">←</a>
+  <b>LOUDER · LA PAGES</b>
+  <span class="pager">
+    <button type="button" class="btn sq" id="prev" aria-label="Previous page">‹</button>
+    <select id="pg" aria-label="Page"></select>
+    <button type="button" class="btn sq" id="next" aria-label="Next page">›</button>
+  </span>
+  <div class="seg" role="group" aria-label="Device"><button type="button" data-d="d" aria-pressed="true">Desktop</button><button type="button" data-d="m" aria-pressed="false">Mobile</button></div>
+  <button type="button" class="btn" id="cb" aria-pressed="false">Review notes</button>
+  <span class="info" id="info"></span>
+  <span class="pstatus" id="pstatus"></span>
+  <button type="button" class="btn hot" id="cmt" aria-pressed="false">💬 Comment</button>
+  <button type="button" class="btn" id="lb" aria-pressed="false">Comments <span class="n" id="ncount">0</span></button>
+  <button type="button" class="btn ok" id="appr">✓ Approve page</button>
+</div>
+
+<div class="hintbar" id="hint" hidden>
+  <span>📍 Click anywhere on the page to pin a comment there.</span>
+  <button type="button" id="general">Comment on the whole page instead</button>
+  <button type="button" id="cancelc">Cancel (Esc)</button>
+</div>
+
+<div class="stage" id="stage"><iframe id="f" title="Page preview"></iframe></div>
+
+<aside class="code" id="code" aria-label="Review notes">
+  <button class="x" id="cx" aria-label="Close">×</button>
+  <div id="codein"></div>
+</aside>
+
+<aside class="code panel" id="panel" aria-label="Comments">
+  <button class="x" id="px" aria-label="Close">×</button>
+  <div id="panelin"></div>
+</aside>
+
+<div class="mwrap" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../config.js"></script>
+<script src="review.js"></script>
+</body>
+</html>

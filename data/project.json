@@ -9,8 +9,8 @@
     "name": "Tapam Jaswal",
     "role": "SEO, AI Search & CRO"
   },
-  "lastUpdated": "2026-12-06",
-  "headline": "SEO and AI-search optimized content is ready for 9 of your 10 priority pages, 10 new Los Angeles location pages are being created, and your redesigned pages are being built. All 14 class pages are already live.",
+  "lastUpdated": "2026-12-14",
+  "headline": "SEO and AI-search optimized content is ready for 9 of your 10 priority pages, 15 new Los Angeles page designs are ready for your review, and your redesigned pages are being built. All 14 class pages are already live.",
   "phases": [
     {
       "name": "Discovery & strategy",
@@ -51,7 +51,7 @@
     {
       "name": "New Los Angeles pages",
       "dates": null,
-      "summary": "10 new location pages for Los Angeles searches (like 'piano lessons Los Angeles' and your neighborhoods), with keyword-focused, SEO and AI-search optimized content being created now.",
+      "summary": "15 new location pages for Los Angeles searches (like 'piano lessons Los Angeles', your neighborhoods and Los Feliz), with keyword-focused, SEO and AI-search optimized content. Designs are ready for your review.",
       "status": "current"
     },
     {
@@ -150,12 +150,12 @@
     {
       "id": "SEO-5",
       "section": "seo",
-      "title": "10 new Los Angeles location pages",
+      "title": "15 new Los Angeles location pages",
       "status": "doing",
       "priority": "medium",
       "due": null,
-      "updated": "2026-12-06",
-      "what": "Keyword-focused, SEO and AI-search optimized content is being created for 10 new pages: LA hub, music lessons, art classes, piano, voice, guitar, DJ & music production, plus Silver Lake, Echo Park & Atwater Village, and Glendale & Burbank.",
+      "updated": "2026-12-14",
+      "what": "Keyword-focused, SEO and AI-search optimized content and designs for 15 new pages: LA hub, music lessons, art classes, piano, voice, guitar, DJ & music production, Silver Lake, Echo Park & Atwater Village, Glendale & Burbank, plus piano, voice, guitar, DJ and art pages for Los Feliz. All 15 designs are ready for your review.",
       "why": "Today no page can rank for local searches like 'piano lessons Los Angeles'. These pages are built to win them, on Google and in AI answers."
     },
     {
@@ -491,6 +491,27 @@
           "text": "Found in a live check today. Will confirm in Webflow and switch it off."
         }
       ]
+    },
+    {
+      "id": "CRO-9",
+      "section": "cro",
+      "title": "Review the 15 new LA page designs",
+      "status": "review",
+      "priority": "high",
+      "due": null,
+      "updated": "2026-12-14",
+      "what": "Full designs with the final SEO and AI-search optimized content for all 15 new Los Angeles pages, shown exactly as they will look on your site, on desktop and mobile.",
+      "why": "Your OK on each page lets us publish them and start winning local searches in LA.",
+      "ask": "Open each page, click 💬 Comment to pin a note on any spot (a screenshot helps), and approve each page when it looks right. Please also answer the 7 quick questions under Review notes.",
+      "link": {
+        "label": "Open the 15 page designs",
+        "url": "la-review/"
+      },
+      "review": {
+        "url": "la-review/",
+        "prefix": "LA-",
+        "total": 15
+      }
     }
   ],
   "kpis": [
@@ -634,6 +655,16 @@
       "body": "26 findings and a 90-day plan to strengthen your Google listing.",
       "tags": [
         "seo"
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "title": "15 new LA page designs ready for your review",
+      "body": "Designs with the final SEO and AI-search optimized content for all 15 new Los Angeles pages, including 5 Los Feliz subject pages. You can comment on any spot of each page, add screenshots and approve page by page.",
+      "tags": [
+        "cro",
+        "seo",
+        "content"
       ]
     }
   ],
@@ -1126,29 +1157,37 @@
         "group": "New location pages",
         "type": "New pages",
         "emoji": "📍",
-        "name": "10 new Los Angeles pages",
-        "stage": "Building",
-        "count": "Los Angeles + neighborhoods",
-        "summary": "Brand-new location pages with keyword-focused, SEO and AI-search optimized content, being created now so Louder can win local searches across LA.",
+        "name": "15 new Los Angeles pages",
+        "stage": "Your review",
+        "count": "LA, neighborhoods + Los Feliz",
+        "summary": "Brand-new location pages with keyword-focused, SEO and AI-search optimized content. All 15 designs are ready: review each one, pin comments right on the page, and approve it.",
         "changes": [
           {
-            "text": "Round 1 scope approved: 10 new LA pages",
+            "text": "Scope approved: 10 LA pages, plus 5 Los Feliz subject pages",
             "done": true
           },
           {
-            "text": "185 local keywords shortlisted; search volumes being measured",
-            "done": false
+            "text": "185 local keywords shortlisted and mapped to the pages",
+            "done": true
           },
           {
             "text": "Research what ranks in LA, the map results and the questions people ask",
-            "done": false
+            "done": true
           },
           {
             "text": "Write SEO and AI-search optimized content for each page",
+            "done": true
+          },
+          {
+            "text": "Design all 15 pages for desktop and mobile",
+            "done": true
+          },
+          {
+            "text": "Your review and approval, page by page",
             "done": false
           },
           {
-            "text": "Your approval, then publish and submit to Google",
+            "text": "Publish and submit to Google",
             "done": false
           },
           {
@@ -1157,72 +1196,125 @@
           }
         ],
         "tasks": [
+          "CRO-9",
           "SEO-5",
           "SEO-2"
         ],
         "subpages": [
           {
-            "name": "LA Hub",
+            "name": "Los Angeles Hub",
             "url": "",
-            "note": "Being created · 'music school los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "01"
           },
           {
             "name": "Music Lessons LA",
             "url": "",
-            "note": "Being created · 'music lessons los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "02"
           },
           {
             "name": "Art Classes LA",
             "url": "",
-            "note": "Being created · 'art classes los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "03"
           },
           {
             "name": "Piano Lessons LA",
             "url": "",
-            "note": "Being created · 'piano lessons los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "04"
           },
           {
             "name": "Voice Lessons LA",
             "url": "",
-            "note": "Being created · 'voice lessons los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "05"
           },
           {
             "name": "Guitar Lessons LA",
             "url": "",
-            "note": "Being created · 'guitar lessons los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "06"
           },
           {
             "name": "DJ & Music Production LA",
             "url": "",
-            "note": "Being created · 'dj lessons los angeles'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "07"
           },
           {
             "name": "Silver Lake",
             "url": "",
-            "note": "Being created · 'music lessons silver lake'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "08"
           },
           {
             "name": "Echo Park & Atwater Village",
             "url": "",
-            "note": "Being created · 'music lessons echo park'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "09"
           },
           {
             "name": "Glendale & Burbank",
             "url": "",
-            "note": "Being created · 'music lessons glendale'",
-            "kind": "plan"
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "10"
+          },
+          {
+            "name": "Piano Lessons in Los Feliz",
+            "url": "",
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "11"
+          },
+          {
+            "name": "Voice Lessons in Los Feliz",
+            "url": "",
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "12"
+          },
+          {
+            "name": "Guitar Lessons in Los Feliz",
+            "url": "",
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "13"
+          },
+          {
+            "name": "DJ Lessons in Los Feliz",
+            "url": "",
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "14"
+          },
+          {
+            "name": "Art Classes in Los Feliz",
+            "url": "",
+            "note": "Ready for your review",
+            "kind": "you",
+            "review": "15"
           }
         ],
-        "subpagesNote": "Each page targets one main local search (shown in quotes)."
+        "subpagesNote": "Click a page to open its design. Your comments and approvals show up here.",
+        "review": {
+          "url": "la-review/",
+          "prefix": "LA-",
+          "total": 15,
+          "label": "Review the 15 page designs",
+          "how": "Each page opens exactly as it will look on your site. Click 💬 Comment to pin a note on any spot (a screenshot helps), then approve the page when it looks right."
+        }
       }
     ]
   },
@@ -1486,8 +1578,8 @@
         "name": "Create new LA pages (Round 1)",
         "items": [
           {
-            "text": "Page research for the 10 LA pages",
-            "status": "todo",
+            "text": "Page research for the 15 LA pages",
+            "status": "done",
             "detail": "Local competitors, what ranks in LA search results, Local Pack, questions people ask",
             "owner": "Tapam"
           },
@@ -1498,21 +1590,21 @@
             "owner": "Tapam"
           },
           {
-            "text": "Content briefs for the 10 LA pages",
-            "status": "todo",
+            "text": "Content briefs for the 15 LA pages",
+            "status": "done",
             "detail": "Sections, keywords, FAQs and local proof points per page",
             "owner": "Tapam"
           },
           {
-            "text": "Write + build the 10 LA pages",
-            "status": "todo",
-            "detail": "LA Hub, Music Lessons, Art Classes, Piano, Voice, Guitar, DJ & Music Production, Silver Lake, Echo Park & Atwater Village, Glendale & Burbank",
+            "text": "Write + design the 15 LA pages",
+            "status": "done",
+            "detail": "LA Hub, Music Lessons, Art Classes, Piano, Voice, Guitar, DJ & Music Production, Silver Lake, Echo Park & Atwater Village, Glendale & Burbank, plus Piano, Voice, Guitar, DJ and Art in Los Feliz",
             "owner": "Tapam"
           },
           {
             "text": "Content approval → publish → submit to Google",
-            "status": "todo",
-            "detail": "Published pages",
+            "status": "doing",
+            "detail": "Your review is open: comment and approve page by page",
             "owner": "Tapam / Lorie"
           }
         ]
@@ -1598,8 +1690,8 @@
     },
     {
       "emoji": "📍",
-      "title": "Creating 10 new Los Angeles location pages",
-      "note": "Keyword-focused content for LA, piano, voice, guitar, DJ, art and your neighborhoods.",
+      "title": "Your review: 15 new Los Angeles page designs",
+      "note": "LA, piano, voice, guitar, DJ, art, your neighborhoods and 5 Los Feliz pages. Comment and approve page by page.",
       "page": "la-pages"
     },
     {

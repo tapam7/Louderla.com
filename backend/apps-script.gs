@@ -15,8 +15,9 @@ const SHEET_NAME = 'Responses';
 const UPLOAD_FOLDER_NAME = 'Louder Dashboard Uploads';
 const NOTIFY_EMAIL = '';          // e.g. 'you@example.com': leave empty for no emails
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const HEADERS = ['id', 'timestamp', 'taskId', 'action', 'name', 'message', 'link', 'fileName', 'fileUrl'];
-const ALLOWED_ACTIONS = ['approve', 'changes', 'input', 'message'];
+const HEADERS = ['id', 'timestamp', 'taskId', 'action', 'name', 'message', 'link', 'fileName', 'fileUrl', 'meta'];
+// resolve / reopen mark a design-review comment as done (meta.ref = the comment's id).
+const ALLOWED_ACTIONS = ['approve', 'changes', 'input', 'message', 'resolve', 'reopen'];
 
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -25,6 +26,9 @@ function getSheet_() {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < HEADERS.length) {
+    // Sheets made by an older version of this script: add the new header cells.
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   }
   return sh;
 }
@@ -85,7 +89,9 @@ function doPost(e) {
       message: clip_(d.message, 5000),
       link: /^https?:\/\//i.test(d.link || '') ? clip_(d.link, 1000) : '',
       fileName: fileName,
-      fileUrl: fileUrl
+      fileUrl: fileUrl,
+      // Design-review details: pin position, device, comment type, page name, resolved comment id.
+      meta: clip_(typeof d.meta === 'string' ? d.meta : JSON.stringify(d.meta || {}), 2000)
     };
     // Prefix cells that a spreadsheet would treat as formulas.
     getSheet_().appendRow(HEADERS.map(function (h) {
@@ -93,7 +99,7 @@ function doPost(e) {
       return /^[=+\-@]/.test(v) ? "'" + v : v;
     }));
 
-    if (NOTIFY_EMAIL) {
+    if (NOTIFY_EMAIL && action !== 'resolve' && action !== 'reopen') {
       const labels = { approve: 'approved', changes: 'requested changes on', input: 'sent something for', message: 'commented on' };
       MailApp.sendEmail(NOTIFY_EMAIL,
         'Dashboard: ' + row.name + ' ' + labels[action] + ' ' + row.taskId,
